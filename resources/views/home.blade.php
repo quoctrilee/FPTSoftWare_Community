@@ -33,31 +33,39 @@
                         @if ($post->image)
                             <img src="{{ asset('storage/' . $post->image) }}" alt="Post Image" class="mt-3 rounded-lg">
                         @endif
-                        {{-- like --}}
+
                         <div class="mt-4 flex items-center space-x-4">
+                            {{-- like --}}
                             <form class="like-form" method="post" action="{{ route('like-post') }}">
                                 @csrf
                                 <input type="hidden" name="post_id" value="{{ $post->id }}">
-                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700" type="submit">
+                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
+                                    type="submit">
                                     <x-like :liked="$post->isLikedBy(auth()->user())"></x-like>
                                     <span id="like-count-{{ $post->id }}">{{ $post->likes->count() }}</span>
                                 </button>
                             </form>
 
-                        {{-- comment --}}
-                            <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
-                                    </path>
-                                </svg>
-                                <span>{{ $post->comments->count() }}</span>
-                            </button>
+
+                            {{-- comment-button --}}
+                            <form action="{{ route('get-comment-post', ['post_id' => $post->id]) }}" method="GET">
+                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
+                                    type="submit">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                                        </path>
+                                    </svg>
+                                    <span>{{ $post->comments->count() }}</span>
+                                </button>
+                            </form>
+
                         </div>
                     </div>
                 </div>
             @endforeach
         </div>
+        {{-- loading --}}
         <div id="no-more-posts" class="text-center text-gray-500 mt-4" style="display: none;">
             No more posts to load.
         </div>

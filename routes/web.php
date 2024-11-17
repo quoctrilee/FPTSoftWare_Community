@@ -22,4 +22,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [PostController::class, 'index'])->name('home');
     Route::get('/load-more-posts', [PostController::class, 'loadMorePosts'])->name('load-more-posts');
     Route::post('/like-post', [PostController::class, 'likePost'])->name('like-post');
+    Route::get('/post/{post_id}', [PostController::class, 'getCommentPost'])->name('get-comment-post');
+    Route::post('/comment', [PostController::class, 'comment'])->name('comment');
 });

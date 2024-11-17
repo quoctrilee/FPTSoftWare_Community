@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
-    console.log('Loaded');
     const likeForms = document.querySelectorAll('.like-form');
 
     likeForms.forEach(form => {
         form.addEventListener('submit', function (event) {
             event.preventDefault();
-            console.log('Prevented');
 
             const postId = form.querySelector('input[name="post_id"]').value;
             const likeButton = form.querySelector('button');

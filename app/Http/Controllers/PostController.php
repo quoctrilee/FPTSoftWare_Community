@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\User;
 use App\Models\ViewedPost;
 use App\Services\PostService;
 use Illuminate\Http\Request;
@@ -101,13 +102,13 @@ class PostController extends Controller
     {
         $user = Auth::user();
         $postId = request('post_id');
-    
+
         // Kiểm tra xem người dùng đã like bài viết này chưa
         $isLiked = DB::table('likes')
             ->where('user_id', $user->id)
             ->where('post_id', $postId)
             ->exists();
-    
+
         if ($isLiked) {
             // Nếu đã like rồi thì xóa like
             DB::table('likes')
@@ -126,5 +127,39 @@ class PostController extends Controller
         }
         $liked_count = DB::table('likes')->where('post_id', $postId)->count();
         return response()->json(['liked' => $liked, 'liked_count' => $liked_count]);
+    }
+    public function getCommentPost($post_id)
+    {
+        $currentUser = Auth::user();
+        $post = Post::with('user')->where('id', $post_id)->first();
+        $comments = $post->comments()->with('user')->get();
+
+        if (request()->ajax()) {
+            return response()->json($comments);
+        }
+
+        return view('post', compact('comments', 'post', 'currentUser'));
+    }
+
+    public function comment(Request $request)
+    {
+        $user = Auth::user();
+        $content = $request->input('content');
+        $postId = $request->input('post_id');
+
+        DB::table('comments')->insert([
+            'user_id' => $user->id,
+            'post_id' => $postId,
+            'content' => $content,
+            'created_at' => now(),
+        ]);
+
+        $comment = [
+            'user' => $user,
+            'content' => $content,
+            'created_at' => now(),
+        ];
+
+        return response()->json($comment);
     }
 }

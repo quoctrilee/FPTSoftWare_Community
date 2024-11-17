@@ -18,6 +18,16 @@ class CommentFactory extends Factory
             'post_id' => Post::inRandomOrder()->first()->id ?? Post::factory(),
             'content' => $this->faker->paragraph,
             'image' => $this->faker->imageUrl(),
+            'parent_id' => null, // Mặc định là bình luận gốc
         ];
+    }
+
+    public function reply()
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'parent_id' => Comment::inRandomOrder()->first()->id ?? Comment::factory(),
+            ];
+        });
     }
 }
