@@ -18,11 +18,10 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('Button element not found');
     }
 
-    function openModal() {
+    function openModal() {  
         modal.classList.remove('hidden');
         clickContentInput.addEventListener('keypress', function(event) {
-            event.preventDefault();
-            
+            event.preventDefault();  
         });
     }
 
