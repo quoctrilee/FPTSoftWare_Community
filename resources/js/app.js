@@ -3,3 +3,5 @@ import './bootstrap';
 import './load-more-posts';
 import './like';
 import './comment';
+import './load-create-post-form';
+import './load-content';

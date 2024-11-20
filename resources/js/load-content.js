@@ -1,0 +1,52 @@
+document.addEventListener('DOMContentLoaded', function () {
+    const loadImageButton = document.getElementById('load-image');
+    const loadFileButton = document.getElementById('load-file');
+    const imageInput = document.getElementById('image-input');
+    const fileInput = document.getElementById('file-input');
+    const uploadedFilesContainer = document.getElementById('uploaded-files');
+
+    loadImageButton.addEventListener('click', function () {
+        imageInput.click();
+    });
+
+    loadFileButton.addEventListener('click', function () {
+        fileInput.click();
+    });
+
+    imageInput.addEventListener('change', handleFileUpload);
+    fileInput.addEventListener('change', handleFileUpload);
+
+    function handleFileUpload(event) {
+        const files = event.target.files;
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            const fileElement = document.createElement('div');
+            fileElement.classList.add('flex', 'items-center', 'justify-between', 'mt-2', 'p-2', 'border', 'border-gray-300', 'rounded-lg', 'bg-white', 'shadow-sm');
+            fileElement.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2l4-4m-6 6V4a2 2 0 012-2h6a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2h4" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 truncate">${file.name}</p>
+                        <p class="text-sm text-gray-500 truncate">${(file.size / 1024).toFixed(2)} KB</p>
+                    </div>
+                </div>
+                <div class="ml-4 flex-shrink-0">
+                    <button type="button" class="remove-file text-red-500 hover:text-red-700">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+            uploadedFilesContainer.appendChild(fileElement);
+
+            fileElement.querySelector('.remove-file').addEventListener('click', function () {
+                fileElement.remove();
+            });
+        }
+    }
+});

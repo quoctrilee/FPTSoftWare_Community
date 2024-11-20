@@ -11,7 +11,7 @@
                 @else
                     <img src="/api/placeholder/40/40" alt="User" class="w-10 h-10 rounded-full">
                 @endif
-                <input type="text" placeholder="What's happening?"
+                <input id="click-content-input" onclick="openModal()" type="text" placeholder="What's happening?"
                     class="flex-1 bg-gray-100 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
         </div>
