@@ -9,6 +9,11 @@ use App\Services\PostService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Str;
+use Spatie\Image\Image as SpatieImage;
 
 class PostController extends Controller
 {
@@ -41,7 +46,7 @@ class PostController extends Controller
         }
 
         // Sắp xếp các bài viết theo điểm
-        $posts = $posts->sortByDesc('score');
+        $posts = $posts->sortByDesc('score')->values();
 
         // Lưu thông tin bài viết đã xem vào cơ sở dữ liệu
         $viewedPosts = $posts->map(function ($post) use ($user) {
@@ -161,5 +166,60 @@ class PostController extends Controller
         ];
 
         return response()->json($comment);
+    }
+
+    public function createPost(Request $request)
+    {
+        $request->validate([
+            'content' => 'required|string|max:1000',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'files.*' => 'nullable|mimes:pdf,doc,docx,txt,xls,xlsx|max:10240',
+        ]);
+
+        $post = new Post();
+        $post->user_id = Auth::id();
+        $post->content = $request->content;
+
+        if ($request->hasFile('images')) {
+            $imagePaths = [];
+            foreach ($request->file('images') as $image) {
+                // Generate unique filename
+                $filename = 'post_images_' . time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+
+                // Save original image to temp folder
+                $tempPath = 'post_images/temp/' . $filename;
+                Storage::disk('public')->put($tempPath, file_get_contents($image->getRealPath()));
+
+                // Resize image
+                $resizedImage = Image::make($image)
+                    ->resize(600, 600, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })
+                    ->encode($image->getClientOriginalExtension(), 85);
+                // Save resized image
+                $resizedPath = 'post_images/' . $filename;
+                Storage::disk('public')->put($resizedPath, $resizedImage);
+
+                $imagePaths[] = $resizedPath;
+            }
+            $post->image = implode(',', $imagePaths);
+        }
+
+        // Rest of the method remains the same for file handling
+        if ($request->hasFile('files')) {
+            $filePaths = [];
+            foreach ($request->file('files') as $file) {
+                $filename = 'post_files_' . time() . '_' . $file->getClientOriginalName();
+                $fileContents = file_get_contents($file->getRealPath());
+                Storage::disk('public')->put('post_files/' . $filename, $fileContents);
+                $filePaths[] = 'post_files/' . $filename;
+            }
+            $post->file = implode(',', $filePaths);
+        }
+
+        $post->save();
+
+        return redirect()->route('home')->with('success', 'Bài viết đã được tạo thành công!');
     }
 }

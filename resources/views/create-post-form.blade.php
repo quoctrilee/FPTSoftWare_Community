@@ -1,10 +1,11 @@
-<form action="" method="post" enctype="multipart/form-data">
+<form action="{{ route('create-post') }}" method="post" enctype="multipart/form-data">
     @csrf
     <div>
         <!-- Modal -->
         <div id="postModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
             onclick="closeModal(event)">
-            <div style="width: 570px" class="max-w-3xl mx-auto bg-white rounded-xl shadow-sm" onclick="event.stopPropagation()">
+            <div style="width: 570px" class="max-w-3xl mx-auto bg-white rounded-lg shadow-sm"
+                onclick="event.stopPropagation()">
                 <!-- Header -->
                 <div class="flex justify-between items-center px-4 py-3 border-b">
                     <button class="text-black font-medium" onclick="closeModal()">
@@ -34,6 +35,9 @@
                         </div>
                     </div>
 
+                    <!-- Error container -->
+                    <div id="error-container" class="ml-11 mt-2 text-red-500 text-sm"></div>
+
                     <div class="flex gap-2 ml-11 mt-0">
                         {{-- loadimage button --}}
                         <button id="load-image" type="button" class="p-1 hover:bg-gray-100 rounded-full">
@@ -53,15 +57,7 @@
                                     d="M12 2a2 2 0 00-2 2v16a2 2 0 002 2h8a2 2 0 002-2V8l-6-6h-4zm0 2h4v4h4v12H12V4z" />
                             </svg>
                         </button>
-                        <input type="file" id="file-input" name="file[]" multiple class="hidden">
-
-                        <button class="p-1 hover:bg-gray-100 rounded-full" name="load-list-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none"
-                                viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </button>
+                        <input type="file" id="file-input" name="files[]" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx" multiple class="hidden">
                     </div>
                 </div>
 
@@ -72,7 +68,8 @@
                 <div class="px-4 py-3 border-t">
                     <div class="flex justify-between items-center">
                         <p class="text-sm text-gray-500">Bất kỳ ai cũng có thể trả lời và trích dẫn</p>
-                        <button id="submitPostButton" type="submit" class="text-blue-500 font-medium px-4 py-2 disabled:opacity-50">
+                        <button id="submitPostButton" type="submit"
+                            class="text-blue-500 font-medium px-4 py-2 disabled:opacity-50">
                             Đăng
                         </button>
                     </div>

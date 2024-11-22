@@ -5,19 +5,100 @@ document.addEventListener('DOMContentLoaded', function () {
     const fileInput = document.getElementById('file-input');
     const uploadedFilesContainer = document.getElementById('uploaded-files');
 
+    // Cấu hình validate
+    const validationConfig = {
+        image: {
+            allowedTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+            maxSizeMB: 2,
+            maxFiles: 1
+        },
+        file: {
+            allowedTypes: [
+                'application/pdf', 
+                'application/msword', 
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'text/plain',
+                'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            ],
+            maxSizeMB: 10,
+            maxFiles: 1
+        }
+    };
+
+    // Hàm validate
+    function validateFiles(files, config) {
+        const errors = [];
+
+        // Kiểm tra số lượng file
+        if (files.length > config.maxFiles) {
+            errors.push(`Tối đa ${config.maxFiles} file được phép.`);
+        }
+
+        // Validate từng file
+        for (let file of files) {
+            // Kiểm tra loại file
+            if (!config.allowedTypes.includes(file.type)) {
+                errors.push(`Loại file không hợp lệ: ${file.name}. Các loại được phép: ${config.allowedTypes.join(', ')}`);
+            }
+
+            // Kiểm tra kích thước file
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > config.maxSizeMB) {
+                errors.push(`File ${file.name} vượt quá kích thước tối đa ${config.maxSizeMB}MB.`);
+            }
+        }
+
+        return errors;
+    }
+
+    // Hiển thị thông báo lỗi
+    function displayErrors(errors) {
+        const errorContainer = document.getElementById('error-container');
+        errorContainer.innerHTML = '';
+        
+        errors.forEach(error => {
+            const errorElement = document.createElement('div');
+            errorElement.classList.add('text-red-500', 'text-sm', 'mt-1');
+            errorElement.textContent = error;
+            errorContainer.appendChild(errorElement);
+        });
+    }
+
+    // Xử lý nút load image
     loadImageButton.addEventListener('click', function () {
+        // Reset lỗi trước đó
+        displayErrors([]);
+        imageInput.value = ''; // Xóa lựa chọn trước đó
         imageInput.click();
     });
 
+    // Xử lý nút load file
     loadFileButton.addEventListener('click', function () {
+        // Reset lỗi trước đó
+        displayErrors([]);
+        fileInput.value = ''; // Xóa lựa chọn trước đó
         fileInput.click();
     });
 
-    imageInput.addEventListener('change', handleFileUpload);
-    fileInput.addEventListener('change', handleFileUpload);
-
-    function handleFileUpload(event) {
+    // Xử lý upload file
+    function handleFileUpload(event, isImage) {
         const files = event.target.files;
+        const config = isImage ? validationConfig.image : validationConfig.file;
+        
+        // Validate file
+        const validationErrors = validateFiles(files, config);
+        
+        // Hiển thị lỗi nếu có
+        if (validationErrors.length > 0) {
+            displayErrors(validationErrors);
+            return;
+        }
+
+        // Xóa lỗi trước đó
+        displayErrors([]);
+
+        // Xử lý file hợp lệ
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
             const fileElement = document.createElement('div');
@@ -49,4 +130,8 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
+
+    // Thêm sự kiện với loại file cụ thể
+    imageInput.addEventListener('change', (e) => handleFileUpload(e, true));
+    fileInput.addEventListener('change', (e) => handleFileUpload(e, false));
 });
