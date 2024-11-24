@@ -4,32 +4,36 @@ document.addEventListener('DOMContentLoaded', function() {
     const postContent = document.getElementById('postContent');
     const submitPostButton = document.getElementById('submitPostButton');
     const clickContentInput = document.getElementById('click-content-input');
-
-    
-    if (button) {
-        console.log('Button element found');
-        
-        button.addEventListener('click', function(event) {
-            event.preventDefault();
-            console.log('Button clicked');
-            openModal();
-        });
-    } else {
-        console.log('Button element not found');
-    }
+    const clickProfileInput = document.getElementById('profile-input');
 
     function openModal() {  
         modal.classList.remove('hidden');
-        clickContentInput.addEventListener('keypress', function(event) {
-            event.preventDefault();  
+        submitPostButton.disabled = postContent.value.trim() === '';
+    
+        postContent.addEventListener('input', function() {
+            submitPostButton.disabled = postContent.value.trim() === '';
         });
+    
+        if (clickContentInput) {
+            clickContentInput.addEventListener('keypress', function(event) {
+                event.preventDefault();  
+            });
+        }
+        if (submitPostButton) {
+            submitPostButton.addEventListener('keypress', function(event) {
+                event.preventDefault();  
+            });
+        }
+        if (clickProfileInput) {
+            clickProfileInput.addEventListener('keypress', function(event) {
+                event.preventDefault();  
+            });
+        }
     }
 
     function closeModal(event) {
         if (event) {
             // Check if the click is outside the modal content
-          
-            
             if (event.target === modal) {
                 modal.classList.add('hidden');
             }
@@ -42,8 +46,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const pageHeight = window.innerHeight;
         postContent.style.height = 'auto';
         postContent.style.height = `${postContent.scrollHeight}px`;
-        // Enable or disable the submit button based on content
-        submitPostButton.disabled = postContent.value.trim() === '';
         postContent.style.maxHeight = `${(1/2) * pageHeight}px`;
         postContent.style.overflowY = 'auto';
     }

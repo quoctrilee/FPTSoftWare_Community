@@ -1,122 +1,291 @@
-$(document).ready(function() {
-    if ($('#home-page').length) {
-        let page = 1;
-        let loading = false;
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.getElementById('home-page')) {
+        const InfiniteScroll = {
+            page: 1,
+            loading: false,
+            hasMorePosts: true,
+            lastScrollPosition: 0,
+            scrollThreshold: 200,
 
-        function attachLikeAndCommentEventsForNewPosts() {
-            // Chỉ gắn kết sự kiện cho các bài viết mới
-            $('#post-container .new-post .like-form').off('submit').on('submit', function(event) {
-                event.preventDefault();
+            init() {
+                this.postContainer = document.getElementById('post-container');
+                this.loadingIndicator = document.getElementById('loading-indicator');
+                this.noMorePosts = document.getElementById('no-more-posts');
+                
+                // Bind methods
+                this.onScroll = this.debounce(this.onScroll.bind(this), 100);
+                this.attachEventsToExistingPosts = this.attachEventsToExistingPosts.bind(this);
+                
+                // Add scroll listener
+                window.addEventListener('scroll', this.onScroll);
+                
+                // Attach events to existing posts
+                this.attachEventsToExistingPosts();
+            },
 
-                const form = $(this);
-                const postId = form.find('input[name="post_id"]').val();
-                const likeButton = form.find('button');
-                const likeCountSpan = $(`#like-count-${postId}`);
+            attachEventsToExistingPosts() {
+                // Implementation of attachEventsToExistingPosts
+            },
 
-                $.ajax({
-                    url: form.attr('action'),
-                    type: 'POST',
-                    data: {
-                        post_id: postId,
-                        _token: $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(data) {
-                        if (data.liked) {
-                            likeButton.find('svg').attr('fill', 'red');
-                        } else {
-                            likeButton.find('svg').attr('fill', 'none');
+            debounce(func, wait) {
+                let timeout;
+                return function(...args) {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(this, args), wait);
+                };
+            },
+
+            onScroll() {
+                if (this.loading || !this.hasMorePosts) return;
+
+                const scrollPosition = window.scrollY + window.innerHeight;
+                const scrollHeight = document.documentElement.scrollHeight;
+
+                // Prevent unnecessary checks on upward scroll
+                if (scrollPosition < this.lastScrollPosition) {
+                    this.lastScrollPosition = scrollPosition;
+                    return;
+                }
+
+                this.lastScrollPosition = scrollPosition;
+
+                if (scrollHeight - scrollPosition <= this.scrollThreshold) {
+                    this.loadMorePosts();
+                }
+            },
+
+            async loadMorePosts() {
+                try {
+                    this.setLoading(true);
+                    this.page++;
+
+                    const response = await this.fetchPostsWithTimeout();
+                    
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    
+                    const posts = await response.json();
+
+                    if (Array.isArray(posts) && posts.length > 0) {
+                        this.renderPosts(posts);
+                        this.attachLikeAndCommentEvents();
+                    } else {
+                        this.hasMorePosts = false;
+                        this.showNoMorePosts();
+                    }
+                } catch (error) {
+                    console.error('Error loading posts:', error);
+                    this.page--; // Revert page increment on error
+                    this.showError('Failed to load posts. Please try again.');
+                } finally {
+                    this.setLoading(false);
+                }
+            },
+
+            async fetchPostsWithTimeout() {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+                try {
+                    const response = await fetch(`/load-more-posts?page=${this.page}`, {
+                        signal: controller.signal,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
                         }
-                        likeCountSpan.text(data.liked_count);
-                    },
-                    error: function(error) {
-                        console.error('Error:', error);
+                    });
+                    clearTimeout(timeoutId);
+                    return response;
+                } catch (error) {
+                    clearTimeout(timeoutId);
+                    throw error;
+                }
+            },
+
+            renderPosts(posts) {
+                posts.forEach(post => {
+                    const postElement = this.createPostElement(post);
+                    this.postContainer.appendChild(postElement);
+                });
+            },
+
+            createPostElement(post) {
+                const postElement = document.createElement('div');
+                postElement.className = 'bg-white rounded-lg shadow post-item new-post';
+                postElement.dataset.postId = post.id;
+                
+                // Escape HTML to prevent XSS
+                const escapedContent = this.escapeHtml(post.content);
+                const escapedName = this.escapeHtml(post.user.name);
+                
+                postElement.innerHTML = `
+                    <div class="p-4">
+                        <div class="flex items-center space-x-3">
+                            <img src="/storage/${post.user.profile_picture}" 
+                                 alt="${escapedName}" 
+                                 class="w-10 h-10 rounded-full"
+                                 onerror="this.src='/images/default-avatar.jpg'">
+                            <div>
+                                <div class="font-semibold">${escapedName}</div>
+                                <div class="text-gray-500 text-sm">${this.formatDate(post.created_at)}</div>
+                            </div>
+                        </div>
+                        <p class="mt-3">${escapedContent}</p>
+                        ${post.image ? `
+                            <img src="/storage/${post.image}" 
+                                 alt="Post Image" 
+                                 class="mt-3 rounded-lg"
+                                 onerror="this.style.display='none'">
+                        ` : ''}
+                        <div class="mt-4 flex items-center space-x-4">
+                            <form class="like-form" method="post" action="/like-post">
+                                <input type="hidden" name="post_id" value="${post.id}">
+                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700" type="submit">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                        </path>
+                                    </svg>
+                                    <span id="like-count-${post.id}">${post.likes_count}</span>
+                                </button>
+                            </form>
+                            <form class="comment-form" method="get" action="/post/${post.id}">
+                                <input type="hidden" name="post_id" value="${post.id}">
+                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700" type="submit">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                                        </path>
+                                    </svg>
+                                    <span>${post.comments_count}</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                
+                return postElement;
+            },
+
+            attachLikeAndCommentEvents() {
+                const newPosts = document.querySelectorAll('.new-post');
+                newPosts.forEach(post => {
+                    this.attachLikeEvent(post);
+                    this.attachCommentEvent(post);
+                    post.classList.remove('new-post');
+                });
+            },
+
+            attachLikeEvent(post) {
+                const likeForm = post.querySelector('.like-form');
+                if (!likeForm) return;
+
+                likeForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+
+                    try {
+                        const postId = likeForm.querySelector('input[name="post_id"]').value;
+                        const response = await fetch(likeForm.action, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({ post_id: postId })
+                        });
+
+                        const data = await response.json();
+                        
+                        if (!response.ok) throw new Error(data.message || 'Like action failed');
+
+                        this.updateLikeUI(likeForm, data);
+                    } catch (error) {
+                        console.error('Error liking post:', error);
+                        this.showError('Failed to update like status');
                     }
                 });
-            });
+            },
 
-            $('#post-container .new-post .comment-form').off('submit').on('submit', function(event) {
-                event.preventDefault();
+            attachCommentEvent(post) {
+                const commentForm = post.querySelector('.comment-form');
+                if (!commentForm) return;
 
-                const form = $(this);
-                const postId = form.find('input[name="post_id"]').val();
+                commentForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const postId = commentForm.querySelector('input[name="post_id"]').value;
+                    window.location.href = `/post/${postId}`;
+                });
+            },
 
-                // Redirect to the post page
-                window.location.href = `/post/${postId}`;
-            });
+            updateLikeUI(likeForm, data) {
+                const button = likeForm.querySelector('button');
+                const svg = button.querySelector('svg');
+                const postId = likeForm.querySelector('input[name="post_id"]').value;
+                const likeCountSpan = document.getElementById(`like-count-${postId}`);
 
-            // Loại bỏ lớp 'new-post' sau khi gắn kết sự kiện
-            $('#post-container .new-post').removeClass('new-post');
-        }
-
-        function loadMorePosts() {
-            if (loading) return;
-            loading = true;
-            page++;
-
-            $.ajax({
-                url: '/load-more-posts',
-                type: 'GET',
-                data: {
-                    page: page,
-                },
-                success: function(response) {
-                    if (response.length > 0) {
-                        response.forEach(post => {
-                            $('#post-container').append(`
-                                <div class="bg-white rounded-lg shadow post-item new-post" data-post-id="${post.id}">
-                                    <div class="p-4">
-                                        <div class="flex items-center space-x-3">
-                                            <img src="/storage/${post.user.profile_picture}" alt="User" class="w-10 h-10 rounded-full">
-                                            <div>
-                                                <div class="font-semibold">${post.user.name}</div>
-                                                <div class="text-gray-500 text-sm">${post.created_at}</div>
-                                            </div>
-                                        </div>
-                                        <p class="mt-3">${post.content}</p>
-                                        ${post.image ? `<img src="/storage/${post.image}" alt="Post Image" class="mt-3 rounded-lg">` : ''}
-                                        <div class="mt-4 flex items-center space-x-4">
-                                            <form class="like-form" method="post" action="/like-post">
-                                                <input type="hidden" name="post_id" value="${post.id}">
-                                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700" type="submit">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                                    </svg>
-                                                    <span id="like-count-${post.id}">${post.likes_count}</span>
-                                                </button>
-                                            </form>
-                                            <form class="comment-form" method="get" action="/post/${post.id}">
-                                                <input type="hidden" name="post_id" value="${post.id}">
-                                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700" type="submit">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                                                    </svg>
-                                                    <span>${post.comments_count}</span>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            `);
-                        });
-                        attachLikeAndCommentEventsForNewPosts(); // Re-attach events to new posts
-                        loading = false;
-                    } else {
-                        $(window).off('scroll');
-                        $('#no-more-posts').show();
-                    }
-                },
-                error: function() {
-                    loading = false;
+                if (data.liked) {
+                    svg.setAttribute('fill', 'red');
+                } else {
+                    svg.setAttribute('fill', 'none');
                 }
-            });
-        }
 
-        $(window).scroll(function() {
-            if ($(window).scrollTop() + $(window).height() === $(document).height()) {
-                loadMorePosts();
+                if (likeCountSpan) {
+                    this.animateLikeCount(likeCountSpan, data.liked_count);
+                }
+            },
+
+            animateLikeCount(element, newCount) {
+                element.classList.add('scale-110', 'transition-transform');
+                setTimeout(() => {
+                    element.textContent = newCount;
+                    element.classList.remove('scale-110');
+                }, 200);
+            },
+
+            setLoading(isLoading) {
+                this.loading = isLoading;
+                if (this.loadingIndicator) {
+                    this.loadingIndicator.style.display = isLoading ? 'block' : 'none';
+                }
+            },
+
+            showNoMorePosts() {
+                if (this.noMorePosts) {
+                    this.noMorePosts.style.display = 'block';
+                }
+                window.removeEventListener('scroll', this.onScroll);
+            },
+
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'fixed bottom-4 right-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded';
+                errorDiv.textContent = message;
+                document.body.appendChild(errorDiv);
+                
+                setTimeout(() => {
+                    errorDiv.remove();
+                }, 5000);
+            },
+
+            escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            },
+
+            formatDate(dateString) {
+                return new Date(dateString).toLocaleString('default', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
             }
-        });
+        };
 
-        // Không cần gắn kết sự kiện cho các bài viết cũ vì đã được xử lý ở file khác
+        // Initialize the infinite scroll
+        InfiniteScroll.init();
     }
 });

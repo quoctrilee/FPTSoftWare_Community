@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('main')
+    @include('create-post-form')
     <div class="max-w-2xl w-full py-4" id="home-page">
         <!-- Post Creation -->
         <div class="bg-white rounded-lg shadow mb-4 p-4">
@@ -34,6 +35,15 @@
                             <img src="{{ asset('storage/' . $post->image) }}" alt="Post Image" class="mt-3 rounded-lg">
                         @endif
 
+                        @if ($post->file)
+                            <div class="mt-3">
+                                <a href="{{ asset('storage/' . $post->file) }}" target="_blank"
+                                    class="text-blue-500 hover:underline">
+                                    {{ basename($post->file) }}
+                                </a>
+                            </div>
+                        @endif
+
                         <div class="mt-4 flex items-center space-x-4">
                             {{-- like --}}
                             <form class="like-form" method="post" action="{{ route('like-post') }}">
@@ -65,9 +75,18 @@
                 </div>
             @endforeach
         </div>
-        {{-- loading --}}
-        <div id="no-more-posts" class="text-center text-gray-500 mt-4" style="display: none;">
-            No more posts to load.
+        <!-- Loading indicator -->
+        <div id="loading-indicator" class="hidden">
+            <div class="flex justify-center items-center py-4">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+            </div>
+        </div>
+
+        <!-- No more posts message -->
+        <div id="no-more-posts" class="hidden">
+            <div class="text-center py-4 text-gray-600">
+                No more posts to load
+            </div>
         </div>
     </div>
 @endsection

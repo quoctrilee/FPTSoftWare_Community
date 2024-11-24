@@ -220,6 +220,6 @@ class PostController extends Controller
 
         $post->save();
 
-        return redirect()->route('home')->with('success', 'Bài viết đã được tạo thành công!');
+        return redirect()->route('home');
     }
 }
