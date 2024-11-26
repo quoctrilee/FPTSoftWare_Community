@@ -56,93 +56,101 @@
             </div>
         </div>
 
-        <!-- New Post Input -->
-        <div class="flex items-center gap-4 mt-1 p-4 border-b border-gray-200">
-            <div class="w-10 h-10 rounded-full overflow-hidden">
-                <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="User avatar"
-                    class="w-full h-full object-cover" />
-            </div>
-            <div class="flex-1">
-                <input onclick="openModal()" id="profile-input" type="text" placeholder="Có gì mới?"
-                    class="w-full p-2 outline-none" />
-            </div>
-            <button class="px-4 py-1 bg-gray-200 rounded-full text-gray-500">
-                Đăng
-            </button>
-        </div>
+        <main>
+            <div id="profile-post">
+                <!-- New Post Input -->
+                <div class="flex items-center gap-4 mt-1 p-4 border-b border-gray-200">
+                    <div class="w-10 h-10 rounded-full overflow-hidden">
+                        <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="User avatar"
+                            class="w-full h-full object-cover" />
+                    </div>
+                    <div class="flex-1">
+                        <input onclick="openModal()" id="profile-input" type="text" placeholder="Có gì mới?"
+                            class="w-full p-2 outline-none" />
+                    </div>
+                    <button class="px-4 py-1 bg-gray-200 rounded-full text-gray-500">
+                        Đăng
+                    </button>
+                </div>
 
-        {{-- post --}}
-        <div class="space-y-4" id="post-container">
-            @foreach ($posts as $post)
-                <div class="bg-white border-b-2 border-gray-200 post-item" data-post-id="{{ $post->id }}">
-                    <div class="p-4">
-                        <div class="flex items-center space-x-3">
-                            <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
-                                class="w-10 h-10 rounded-full">
-                            <div>
-                                <div class="font-semibold">{{ $post->user->name }}</div>
-                                <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
+                {{-- post --}}
+                <div class="space-y-4" id="post-container" data-username="{{$user->username}}">
+                    @foreach ($posts as $post)
+                        <div class="bg-white border-b-2 border-gray-200 post-item" data-post-id="{{ $post->id }}">
+                            <div class="p-4">
+                                <div class="flex items-center space-x-3">
+                                    <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
+                                        class="w-10 h-10 rounded-full">
+                                    <div>
+                                        <div class="font-semibold">{{ $post->user->name }}</div>
+                                        <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
+                                    </div>
+                                </div>
+                                <p class="mt-3">{{ $post->content }}</p>
+
+                                @if ($post->image)
+                                    <img src="{{ asset('storage/' . $post->image) }}" alt="Post Image"
+                                        class="mt-3 rounded-lg">
+                                @endif
+
+                                @if ($post->file)
+                                    <div class="mt-3">
+                                        <a href="{{ asset('storage/' . $post->file) }}" target="_blank"
+                                            class="text-blue-500 hover:underline">
+                                            {{ basename($post->file) }}
+                                        </a>
+                                    </div>
+                                @endif
+
+                                <div class="mt-4 flex items-center space-x-4">
+                                    {{-- like --}}
+                                    <form class="like-form" method="post" action="{{ route('like-post') }}">
+                                        @csrf
+                                        <input type="hidden" name="post_id" value="{{ $post->id }}">
+                                        <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
+                                            type="submit">
+                                            <x-like :liked="$post->isLikedBy(auth()->user())"></x-like>
+                                            <span id="like-count-{{ $post->id }}">{{ $post->likes->count() }}</span>
+                                        </button>
+                                    </form>
+
+
+                                    {{-- comment-button --}}
+                                    <form action="{{ route('get-comment-post', ['post_id' => $post->id]) }}"
+                                        method="GET">
+                                        <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
+                                            type="submit">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                                                </path>
+                                            </svg>
+                                            <span>{{ $post->comments->count() }}</span>
+                                        </button>
+                                    </form>
+
+                                </div>
                             </div>
                         </div>
-                        <p class="mt-3">{{ $post->content }}</p>
+                    @endforeach
+                </div>
 
-                        @if ($post->image)
-                            <img src="{{ asset('storage/' . $post->image) }}" alt="Post Image" class="mt-3 rounded-lg">
-                        @endif
-
-                        @if ($post->file)
-                            <div class="mt-3">
-                                <a href="{{ asset('storage/' . $post->file) }}" target="_blank"
-                                    class="text-blue-500 hover:underline">
-                                    {{ basename($post->file) }}
-                                </a>
-                            </div>
-                        @endif
-
-                        <div class="mt-4 flex items-center space-x-4">
-                            {{-- like --}}
-                            <form class="like-form" method="post" action="{{ route('like-post') }}">
-                                @csrf
-                                <input type="hidden" name="post_id" value="{{ $post->id }}">
-                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
-                                    type="submit">
-                                    <x-like :liked="$post->isLikedBy(auth()->user())"></x-like>
-                                    <span id="like-count-{{ $post->id }}">{{ $post->likes->count() }}</span>
-                                </button>
-                            </form>
-
-
-                            {{-- comment-button --}}
-                            <form action="{{ route('get-comment-post', ['post_id' => $post->id]) }}" method="GET">
-                                <button class="flex items-center space-x-2 text-gray-500 hover:text-gray-700"
-                                    type="submit">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
-                                        </path>
-                                    </svg>
-                                    <span>{{ $post->comments->count() }}</span>
-                                </button>
-                            </form>
-
-                        </div>
+                <!-- Loading indicator -->
+                <div id="loading-indicator" class="hidden">
+                    <div class="flex justify-center items-center py-4">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
                     </div>
                 </div>
-            @endforeach
-        </div>
 
-        <!-- Loading indicator -->
-        <div id="loading-indicator" class="hidden">
-            <div class="flex justify-center items-center py-4">
-                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                <!-- No more posts message -->
+                <div id="no-more-posts" class="hidden">
+                    <div class="text-center py-4 text-gray-600">
+                        No more posts to load
+                    </div>
+                </div>
             </div>
-        </div>
-
-        <!-- No more posts message -->
-        <div id="no-more-posts" class="hidden">
-            <div class="text-center py-4 text-gray-600">
-                No more posts to load
-            </div>
-        </div>
     </div>
+    <div id="profile-info"></div>
+    <div id="profile-friend-list"></div>
+    </main>
 @endsection

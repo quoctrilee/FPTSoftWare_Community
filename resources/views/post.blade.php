@@ -7,10 +7,13 @@
             <div class="bg-white rounded-lg shadow post-item" data-post-id="{{ $post->id }}">
                 <div class="p-4">
                     <div class="flex items-center space-x-3">
-                        <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
-                            class="w-10 h-10 rounded-full">
+                        <a href="{{ route('profile', ['username' => $post->user->username]) }}"><img
+                                src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
+                                class="w-10 h-10 rounded-full"></a>
                         <div>
-                            <div class="font-semibold">{{ $post->user->name }}</div>
+                            <a href="{{ route('profile', ['username' => $post->user->username]) }}">
+                                <div class="font-semibold">{{ $post->user->name }}</div>
+                            </a>
                             <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
                         </div>
                     </div>
@@ -52,7 +55,8 @@
                                 <div>
                                     <div class="bg-gray-100 p-3 rounded-lg shadow">
                                         <div class="font-semibold">{{ $comment->user->name }}</div>
-                                        <div class="text-gray-500 text-sm">{{ $comment->created_at->diffForHumans() }}</div>
+                                        <div class="text-gray-500 text-sm">{{ $comment->created_at->diffForHumans() }}
+                                        </div>
                                         <p class="mt-2">{{ $comment->content }}</p>
                                     </div>
                                 </div>
@@ -67,7 +71,7 @@
                             <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="User"
                                 class="w-9 h-9 rounded-full">
                             <div class="flex-1">
-                                <input type="hidden" name="post_id" value="{{$post->id}}">
+                                <input type="hidden" name="post_id" value="{{ $post->id }}">
                                 <textarea name="content" rows="3"
                                     class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     placeholder="Write a comment..."></textarea>
@@ -81,5 +85,4 @@
             </div>
         </div>
     </div>
-
 @endsection

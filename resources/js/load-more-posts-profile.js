@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     if (document.getElementById('profile-page')) {
+        const username = document.getElementById('post-container').dataset.username;
         const InfiniteScroll = {
             page: 1,
             perPage: 5,
@@ -12,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.postContainer = document.getElementById('post-container');
                 this.loadingIndicator = document.getElementById('loading-indicator');
                 this.noMorePosts = document.getElementById('no-more-posts');
+                this.username = username;
                 
                 // Bind methods
                 this.onScroll = this.debounce(this.onScroll.bind(this), 100);
@@ -58,18 +60,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 try {
                     this.setLoading(true);
                     this.page++;
-
+            
                     const response = await this.fetchPostsWithTimeout();
                     
                     if (!response.ok) throw new Error('Network response was not ok');
                     
                     const data = await response.json();
-
+            
+                    // Kiểm tra và hiển thị "Không còn bài viết"
                     if (data.data && data.data.length > 0) {
                         this.renderPosts(data.data);
                         this.attachLikeAndCommentEvents();
                         this.hasMorePosts = data.current_page < data.last_page;
                     } else {
+                        this.hasMorePosts = false;
+                        this.showNoMorePosts(); 
+                    }
+            
+                    // Thêm điều kiện kiểm tra trang cuối cùng
+                    if (data.current_page === data.last_page && (!data.data || data.data.length === 0)) {
                         this.hasMorePosts = false;
                         this.showNoMorePosts();
                     }
@@ -87,7 +96,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const timeoutId = setTimeout(() => controller.abort(), 10000);
 
                 try {
-                    const response = await fetch(`/load-more-posts-profile?page=${this.page}&per_page=${this.perPage}`, {
+                    const response = await fetch(`/load-more-posts-profile?page=${this.page}&per_page=${this.perPage}&username=${this.username}`, {
                         signal: controller.signal,
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'

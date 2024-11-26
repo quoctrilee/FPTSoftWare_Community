@@ -119,15 +119,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 postElement.innerHTML = `
                     <div class="p-4">
                         <div class="flex items-center space-x-3">
-                            <img src="/storage/${post.user.profile_picture}" 
-                                 alt="${escapedName}" 
-                                 class="w-10 h-10 rounded-full"
-                                 onerror="this.src='/images/default-avatar.jpg'">
+                            <a href="/${post.user.username}">
+                                <img src="/storage/${post.user.profile_picture}" 
+                                    alt="${escapedName}" 
+                                    class="w-10 h-10 rounded-full"
+                                    onerror="this.src='/images/default-avatar.jpg'">
+                            </a>
                             <div>
-                                <div class="font-semibold">${escapedName}</div>
+                                <a href="/${post.user.username}">
+                                    <div class="font-semibold">${escapedName}</div>
+                                </a>
                                 <div class="text-gray-500 text-sm">${this.formatDate(post.created_at)}</div>
                             </div>
                         </div>
+
                         <p class="mt-3">${escapedContent}</p>
                         ${post.image ? `
                             <img src="/storage/${post.image}" 

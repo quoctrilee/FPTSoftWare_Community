@@ -23,10 +23,13 @@
                 <div class="bg-white rounded-lg shadow post-item" data-post-id="{{ $post->id }}">
                     <div class="p-4">
                         <div class="flex items-center space-x-3">
-                            <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
-                                class="w-10 h-10 rounded-full">
+                            <a href="{{ route('profile', ['username' => $post->user->username]) }}"><img
+                                    src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
+                                    class="w-10 h-10 rounded-full"></a>
                             <div>
-                                <div class="font-semibold">{{ $post->user->name }}</div>
+                                <a href="{{ route('profile', ['username' => $post->user->username]) }}">
+                                    <div class="font-semibold">{{ $post->user->name }}</div>
+                                </a>
                                 <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
                             </div>
                         </div>
