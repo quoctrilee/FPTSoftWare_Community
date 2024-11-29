@@ -28,7 +28,7 @@
                                     class="w-10 h-10 rounded-full"></a>
                             <div>
                                 <a href="{{ route('profile', ['username' => $post->user->username]) }}">
-                                    <div class="font-semibold">{{ $post->user->name }}</div>
+                                    <div class="font-semibold dark:text-white hover:underline">{{ $post->user->name }}</div>
                                 </a>
                                 <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
                             </div>

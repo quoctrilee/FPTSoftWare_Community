@@ -19,6 +19,8 @@
         <div class="flex-1 flex justify-center h-screen ml-16 md:ml-60 mr-16 md:mr-64">
             @yield('main')
             @yield('profile')
+            @yield('friends')
+            @yield('search')
         </div>
         <!-- Right Sidebar -->
         <div class="w-16 md:w-64 h-screen border-l flex-shrink-0 right-0 fixed">

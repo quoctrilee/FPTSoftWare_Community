@@ -129,7 +129,20 @@ class PostController extends Controller
                 'created_at' => now(),
             ]);
             $liked = true;
+
+            // Tạo thông báo nếu người dùng không tự like bài viết của mình
+            $postOwnerId = DB::table('posts')->where('id', $postId)->value('user_id');
+            if ($postOwnerId != $user->id) {
+                DB::table('notifications')->insert([
+                    'user_id' => $postOwnerId,
+                    'type' => 'like',
+                    'data' => json_encode(['post_id' => $postId, 'liked_by' => $user->id]),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
         }
+
         $liked_count = DB::table('likes')->where('post_id', $postId)->count();
         return response()->json(['liked' => $liked, 'liked_count' => $liked_count]);
     }
@@ -152,6 +165,7 @@ class PostController extends Controller
         $content = $request->input('content');
         $postId = $request->input('post_id');
 
+        // Thêm bình luận vào cơ sở dữ liệu
         DB::table('comments')->insert([
             'user_id' => $user->id,
             'post_id' => $postId,
@@ -159,6 +173,19 @@ class PostController extends Controller
             'created_at' => now(),
         ]);
 
+        // Tạo thông báo nếu người dùng không tự bình luận vào bài viết của mình
+        $postOwnerId = DB::table('posts')->where('id', $postId)->value('user_id');
+        if ($postOwnerId != $user->id) {
+            DB::table('notifications')->insert([
+                'user_id' => $postOwnerId,
+                'type' => 'comment',
+                'data' => json_encode(['post_id' => $postId, 'commented_by' => $user->id, 'content' => $content]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        // Trả về dữ liệu bình luận dưới dạng JSON
         $comment = [
             'user' => $user,
             'content' => $content,
@@ -167,6 +194,7 @@ class PostController extends Controller
 
         return response()->json($comment);
     }
+
 
     public function createPost(Request $request)
     {

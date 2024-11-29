@@ -12,6 +12,11 @@ class FriendSeeder extends Seeder
      */
     public function run(): void
     {
-        Friend::factory()->count(50)->create();
+        Friend::factory()->count(300)->create()->each(function ($friend) {
+            Friend::create([
+                'user_id' => $friend->friend_id,
+                'friend_id' => $friend->user_id,
+            ]);
+        });
     }
 }
