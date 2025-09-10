@@ -20,10 +20,24 @@ class UserFactory extends Factory
         $imageName = Str::random(10) . '.jpg';
         Storage::disk('public')->put('profile_pictures/' . $imageName, $imageContents);
 
+        // Tránh trùng với user cố định từ CustomerFactory
+        $reservedUsername = 'quoctrilee';
+        $reservedEmail = 'trilq.05@gmail.com';
+
+        $username = $this->faker->unique()->userName;
+        while ($username === $reservedUsername) {
+            $username = $this->faker->unique()->userName;
+        }
+
+        $email = $this->faker->unique()->safeEmail;
+        while ($email === $reservedEmail) {
+            $email = $this->faker->unique()->safeEmail;
+        }
+
         return [
             'name' => $this->faker->name,
-            'username' => $this->faker->unique()->userName,
-            'email' => $this->faker->unique()->safeEmail,
+            'username' => $username,
+            'email' => $email,
             'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'profile_picture' => 'profile_pictures/' . $imageName, // Lưu đường dẫn ảnh vào cơ sở dữ liệu

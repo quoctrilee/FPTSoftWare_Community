@@ -53,7 +53,7 @@ class User extends Authenticatable
     // Thêm phương thức newFactory
     protected static function newFactory()
     {
-        return \Database\Factories\CustomerFactory::new();
+        return \Database\Factories\UserFactory::new();
     }
    
 }

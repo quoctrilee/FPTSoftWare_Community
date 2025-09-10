@@ -4,16 +4,21 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SearchController;
-use App\Models\Friend;
 use Illuminate\Support\Facades\Route;
-use Symfony\Component\HttpKernel\Profiler\Profile;
+
+
+Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [RegisterController::class, 'register'])->name('register');
+Route::post('/verify-email', [RegisterController::class, 'verifyEmail'])->name('verify.email');
 
 Route::get('/login', function () {
     return view('login');
 })->name('login');
 
 Route::post('/login', [LoginController::class, 'login']);
+
 
 // Route::middleware('guest')->group(function () {
 //     Route::get('/login', function () {

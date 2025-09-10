@@ -214,34 +214,23 @@ class PostController extends Controller
                 // Generate unique filename
                 $filename = 'post_images_' . time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
 
-                // Save original image to temp folder
-                $tempPath = 'post_images/temp/' . $filename;
-                Storage::disk('public')->put($tempPath, file_get_contents($image->getRealPath()));
-
-                // Resize image
-                $resizedImage = Image::make($image)
-                    ->resize(600, 600, function ($constraint) {
-                        $constraint->aspectRatio();
-                        $constraint->upsize();
-                    })
-                    ->encode($image->getClientOriginalExtension(), 85);
-                // Save resized image
+                // Save resized image using PHP GD library
+                $originalImage = $this->resizeImage($image, 600, 600);
                 $resizedPath = 'post_images/' . $filename;
-                Storage::disk('public')->put($resizedPath, $resizedImage);
 
+                file_put_contents(storage_path('app/public/' . $resizedPath), $originalImage);
                 $imagePaths[] = $resizedPath;
             }
             $post->image = implode(',', $imagePaths);
         }
 
-        // Rest of the method remains the same for file handling
+        // File handling remains the same
         if ($request->hasFile('files')) {
             $filePaths = [];
             foreach ($request->file('files') as $file) {
                 $filename = 'post_files_' . time() . '_' . $file->getClientOriginalName();
-                $fileContents = file_get_contents($file->getRealPath());
-                Storage::disk('public')->put('post_files/' . $filename, $fileContents);
-                $filePaths[] = 'post_files/' . $filename;
+                $filePath = $file->storeAs('post_files', $filename, 'public');
+                $filePaths[] = $filePath;
             }
             $post->file = implode(',', $filePaths);
         }
@@ -249,5 +238,59 @@ class PostController extends Controller
         $post->save();
 
         return redirect()->route('home');
+    }
+
+    // Helper method for image resizing using PHP GD
+    private function resizeImage($image, $maxWidth, $maxHeight)
+    {
+        // Get original image dimensions
+        list($originalWidth, $originalHeight) = getimagesize($image->getRealPath());
+
+        // Calculate resize ratio
+        $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight);
+        $newWidth = round($originalWidth * $ratio);
+        $newHeight = round($originalHeight * $ratio);
+
+        // Create new image
+        $sourceImage = imagecreatefromstring(file_get_contents($image->getRealPath()));
+        $resizedImage = imagecreatetruecolor($newWidth, $newHeight);
+
+        // Preserve transparency for PNG and GIF
+        imagealphablending($resizedImage, false);
+        imagesavealpha($resizedImage, true);
+
+        // Resize image
+        imagecopyresampled(
+            $resizedImage,
+            $sourceImage,
+            0,
+            0,
+            0,
+            0,
+            $newWidth,
+            $newHeight,
+            $originalWidth,
+            $originalHeight
+        );
+
+        // Output image to buffer
+        ob_start();
+        switch ($image->getClientOriginalExtension()) {
+            case 'png':
+                imagepng($resizedImage, null, 8);
+                break;
+            case 'gif':
+                imagegif($resizedImage);
+                break;
+            default:
+                imagejpeg($resizedImage, null, 85);
+        }
+        $imageData = ob_get_clean();
+
+        // Free up memory
+        imagedestroy($sourceImage);
+        imagedestroy($resizedImage);
+
+        return $imageData;
     }
 }

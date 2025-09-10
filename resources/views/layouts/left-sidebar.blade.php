@@ -2,7 +2,7 @@
     {{-- Logo --}}
     <header class="absolute top-0 left-0 w-full p-4 pl-0">
         <a href="{{ route('home') }}">
-            <img src="{{ asset('image/VKU.jpg') }}" alt="Logo" class="h-10 ml-2 w-auto">
+            <img src="{{ asset('image/FPT.png') }}" alt="Logo" class="h-10 ml-2 w-auto">
         </a>
     </header>
     {{-- Component --}}

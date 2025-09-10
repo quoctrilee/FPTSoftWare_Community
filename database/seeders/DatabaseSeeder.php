@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         // Gọi tất cả các seeder cần thiết
         $this->call([
+            CustomerSeeder::class,
             UserSeeder::class,
             PostSeeder::class,
             CommentSeeder::class,

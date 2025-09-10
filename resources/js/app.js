@@ -8,3 +8,4 @@ import './load-content';
 import './load-my-profile';
 import './load-more-posts-profile';
 import './load-friend-button';
+import './mail';
