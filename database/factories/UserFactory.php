@@ -14,11 +14,30 @@ class UserFactory extends Factory
 
     public function definition(): array
     {
-        // Tải ảnh từ Lorem Picsum và lưu vào thư mục public
-        $imageUrl = 'https://picsum.photos/200/200';
-        $imageContents = file_get_contents($imageUrl);
-        $imageName = Str::random(10) . '.jpg';
-        Storage::disk('public')->put('profile_pictures/' . $imageName, $imageContents);
+        // Tải avatar từ internet (Picsum) khi seed; có timeout và fallback an toàn
+        $storagePath = storage_path('app/public/profile_pictures');
+        if (!is_dir($storagePath)) {
+            mkdir($storagePath, 0775, true);
+        }
+
+        $profilePictureRelativePath = null;
+        $size = 200;
+        $randomSeed = Str::random(8);
+        $imageUrl = "https://picsum.photos/seed/{$randomSeed}/{$size}/{$size}";
+
+        $context = stream_context_create([
+            'http' => [ 'timeout' => 5 ],
+            'https' => [ 'timeout' => 5 ],
+        ]);
+
+        $imageBinary = @file_get_contents($imageUrl, false, $context);
+        if ($imageBinary !== false && strlen($imageBinary) > 0) {
+            $imageName = Str::random(10) . '.jpg';
+            $destinationPath = $storagePath . DIRECTORY_SEPARATOR . $imageName;
+            if (@file_put_contents($destinationPath, $imageBinary) !== false) {
+                $profilePictureRelativePath = 'profile_pictures/' . $imageName;
+            }
+        }
 
         // Tránh trùng với user cố định từ CustomerFactory
         $reservedUsername = 'quoctrilee';
@@ -40,10 +59,11 @@ class UserFactory extends Factory
             'email' => $email,
             'email_verified_at' => now(),
             'password' => Hash::make('password'),
-            'profile_picture' => 'profile_pictures/' . $imageName, // Lưu đường dẫn ảnh vào cơ sở dữ liệu
+            'profile_picture' => $profilePictureRelativePath,
             'bio' => $this->faker->text,
             'birthdate' => $this->faker->date,
             'location' => $this->faker->city,
+            'role' => 'user',
         ];
     }
 }

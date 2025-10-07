@@ -11,7 +11,7 @@ class User extends Authenticatable
 
     // Các thuộc tính có thể gán hàng loạt
     protected $fillable = [
-        'name', 'username', 'email', 'password', 'profile_picture', 'bio', 'birthdate', 'location',
+        'name', 'username', 'email', 'password', 'profile_picture', 'bio', 'birthdate', 'location', 'role',
     ];
 
     // Các thuộc tính bị ẩn khi trả về JSON
@@ -40,10 +40,6 @@ class User extends Authenticatable
         return $this->hasMany(Follow::class);
     }
 
-    public function friends()
-    {
-        return $this->hasMany(Friend::class);
-    }
 
     public function likes()
     {

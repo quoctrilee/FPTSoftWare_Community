@@ -4,150 +4,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng ký</title>
+    <title>Register</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="flex items-center justify-center min-h-screen bg-gray-100">
+<body class="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 via-blue-100 to-blue-200">
     <header class="absolute top-0 left-0 w-full p-4">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <a href="{{ route('home') }}">
             <img src="{{ asset('image/FPT.png') }}" alt="Logo" class="h-12 w-auto">
         </a>
     </header>
 
     <div
-        class="flex flex-col w-full max-w-md px-4 py-8 bg-blue-100 rounded-lg shadow dark:bg-gray-800 sm:px-6 md:px-8 lg:px-10">
-        <div class="self-center mb-6 text-xl font-light text-gray-600 sm:text-2xl dark:text-white">
-            Create Your Account
+        class="flex flex-col w-full max-w-2xl px-0 py-8 bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl ring-1 ring-white/60 sm:px-0 md:px-0 overflow-hidden">
+        <div class="self-center mb-2 text-2xl font-semibold text-gray-800">
+            Create your account
         </div>
-        <div class="mt-8">
-            <form action="{{ route('register') }}" method="POST">
-                @csrf
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1600 736v192q0 40-28 68t-68 28h-416v416q0 40-28 68t-68 28h-192q-40 0-68-28t-28-68v-416h-416q-40 0-68-28t-28-68v-192q0-40 28-68t68-28h416v-416q0-40 28-68t68-28h192q40 0 68 28t28 68v416h416q40 0 68 28t28 68z" />
-                            </svg>
+        <p class="self-center mb-6 text-sm text-gray-500">Join FPT SoftWare Community to connect and share</p>
+        <div class="w-full">
+            <div id="card-slider" class="flex w-full transition-transform duration-500 ease-in-out">
+                <div id="card-personal" class="min-w-full px-6 sm:px-8 md:px-10">
+                    <div class="p-4 rounded-xl ring-1 ring-gray-200 bg-white">
+                <div class="mb-4 text-lg font-semibold text-gray-800">Personal information</div>
+                <div class="flex flex-col mb-4">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="name">Full name</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.761 0 5-2.686 5-6s-2.239-6-5-6-5 2.686-5 6 2.239 6 5 6zm0 2c-4.418 0-8 2.239-8 5v3h16v-3c0-2.761-3.582-5-8-5z"/></svg>
                         </span>
-                        <input type="text" name="name"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Full Name" required />
+                        <input type="text" id="name" name="name" value="{{ old('name') }}"
+                            class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your full name" required />
                     </div>
                     @error('name')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
                     @enderror
                 </div>
 
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1600 736v192q0 40-28 68t-68 28h-416v416q0 40-28 68t-68 28h-192q-40 0-68-28t-28-68v-416h-416q-40 0-68-28t-28-68v-192q0-40 28-68t68-28h416v-416q0-40 28-68t68-28h192q40 0 68 28t28 68v416h416q40 0 68 28t28 68z" />
-                            </svg>
-                        </span>
-                        <input type="text" name="username"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Username" required />
-                    </div>
-                    @error('username')
-                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1792 710v794q0 66-47 113t-113 47h-1472q-66 0-113-47t-47-113v-794q44 49 101 87 362 246 497 345 57 42 92.5 65.5t94.5 48 110 24.5h2q51 0 110-24.5t94.5-48 92.5-65.5q170-123 498-345 57-39 100-87zm0-294q0 79-49 151t-122 123q-376 261-468 325-10 7-42.5 30.5t-54 38-52 32.5-57.5 27-50 9h-2q-23 0-50-9t-57.5-27-52-32.5-54-38-42.5-30.5q-91-64-262-182.5t-205-142.5q-62-42-117-115.5t-55-136.5q0-78 41.5-130t118.5-52h1472q65 0 112.5 47t47.5 113z" />
-                            </svg>
-                        </span>
-                        <input type="email" name="email"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Your email" required />
-                    </div>
-                    @error('email')
-                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1376 768q40 0 68 28t28 68v576q0 40-28 68t-68 28h-960q-40 0-68-28t-28-68v-576q0-40 28-68t68-28h32v-320q0-185 131.5-316.5t316.5-131.5 316.5 131.5 131.5 316.5q0 26-19 45t-45 19h-64q-26 0-45-19t-19-45q0-106-75-181t-181-75-181 75-75 181v320h736z" />
-                            </svg>
-                        </span>
-                        <input type="password" name="password"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Password" required />
-                    </div>
-                    @error('password')
-                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1376 768q40 0 68 28t28 68v576q0 40-28 68t-68 28h-960q-40 0-68-28t-28-68v-576q0-40 28-68t68-28h32v-320q0-185 131.5-316.5t316.5-131.5 316.5 131.5 131.5 316.5q0 26-19 45t-45 19h-64q-26 0-45-19t-19-45q0-106-75-181t-181-75-181 75-75 181v320h736z" />
-                            </svg>
-                        </span>
-                        <input type="password" name="password_confirmation"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Confirm Password" required />
-                    </div>
-                </div>
-
-                <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1536 1408q0 52-38 90t-90 38h-1280q-52 0-90-38t-38-90v-768q0-52 38-90t90-38h1280q52 0 90 38t38 90v768zm-1280-576h1024v-128h-1024v128zm320 384h-320v128h320v-128zm-320-256h1024v-128h-1024v128zm1280-128v-128q0-53-37.5-90.5t-90.5-37.5h-1280q-53 0-90.5 37.5t-37.5 90.5v128h1536z" />
-                            </svg>
-                        </span>
-                        <input type="date" name="birthday"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            required />
-                    </div>
+                <div class="flex flex-col mb-4">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="birthday">Birthday</label>
+                    <input type="date" id="birthday" name="birthday" value="{{ old('birthday') }}"
+                        class="px-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        required />
                     @error('birthday')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="flex flex-col mb-2">
-                    <div class="flex relative">
-                        <span
-                            class="rounded-l-md inline-flex items-center px-3 border-t bg-white border-l border-b border-gray-300 text-gray-500 shadow-sm text-sm">
-                            <svg width="15" height="15" fill="currentColor" viewBox="0 0 1792 1792"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M1152 640q0-106-75-181t-181-75-181 75-75 181 75 181 181 75 181-75 75-181zm256 0q0 109-33 179l-364 774q-16 33-47.5 52t-67.5 19-67.5-19-47.5-52l-364-774q-33-70-33-179 0-212 150-362t362-150 362 150 150 362z" />
-                            </svg>
-                        </span>
-                        <select name="location"
-                            class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            required>
-                            <option value="">Select Location</option>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="location">Province/City</label>
+                    <select id="location" name="location"
+                        class="px-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        required>
+                        <option value="">Select location</option>
                             <option value="An Giang">An Giang</option>
                             <option value="Bà Rịa-Vũng Tàu">Bà Rịa-Vũng Tàu</option>
                             <option value="Bắc Giang">Bắc Giang</option>
@@ -165,7 +75,7 @@
                             <option value="Đà Nẵng">Đà Nẵng</option>
                             <option value="Đắk Lắk">Đắk Lắk</option>
                             <option value="Đắk Nông">Đắk Nông</option>
-                            <option value="Điện Biên">Điện Biên
+                            <option value="Điện Biên">Điện Biên</option>
                             <option value="Đồng Nai">Đồng Nai</option>
                             <option value="Đồng Tháp">Đồng Tháp</option>
                             <option value="Gia Lai">Gia Lai</option>
@@ -211,47 +121,110 @@
                             <option value="Vĩnh Long">Vĩnh Long</option>
                             <option value="Vĩnh Phúc">Vĩnh Phúc</option>
                             <option value="Yên Bái">Yên Bái</option>
-                        </select>
-                    </div>
+                    </select>
                     @error('location')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
                     @enderror
                 </div>
-
                 <div class="flex w-full mt-4">
-                    <button type="submit"
-                        class="py-2 px-4 bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-600 focus:ring-offset-yellow-600 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg">
-                        Register
-                    </button>
+                    <button id="to-account-card" type="button"
+                        class="py-3 px-4 bg-blue-500 hover:bg-blue-600 focus:ring-blue-600 focus:ring-offset-blue-600 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Next</button>
                 </div>
-            </form>
+                    </div>
+                </div>
+
+                <div id="card-account" class="min-w-full px-6 sm:px-8 md:px-10">
+                    <div class="p-4 rounded-xl ring-1 ring-gray-200 bg-white">
+                <div class="mb-4 text-lg font-semibold text-gray-800">Account information</div>
+                <div class="flex flex-col mb-4">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="username">Username</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zM4 20c0-2.21 3.58-4 8-4s8 1.79 8 4v2H4v-2z"/></svg>
+                        </span>
+                        <input type="text" id="username" name="username" value="{{ old('username') }}"
+                            class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your username" required />
+                    </div>
+                    @error('username')
+                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="flex flex-col mb-4">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="email">Email</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        </span>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}"
+                            class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your email" required />
+                    </div>
+                    @error('email')
+                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="flex flex-col mb-4">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="password">Password</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8V7a5 5 0 0 0-10 0v1H5v14h14V8h-2zm-8-1a3 3 0 0 1 6 0v1H9V7z"/></svg>
+                        </span>
+                        <input type="password" id="password" name="password"
+                            class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Enter your password" required />
+                    </div>
+                    @error('password')
+                        <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="flex flex-col mb-6">
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="password_confirmation">Confirm password</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items中心 pl-3 text-gray-400">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8V7a5 5 0 0 0-10 0v1H5v14h14V8h-2zm-8-1a3 3 0 0 1 6 0v1H9V7z"/></svg>
+                        </span>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                            class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Re-enter your password" required />
+                    </div>
+                </div>
+
+                <div class="flex w-full gap-3">
+                    <button id="back-to-personal" type="button"
+                        class="py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-800 w-1/3 transition rounded-xl">Back</button>
+                    <button id="submit-register" type="button"
+                        class="py-3 px-4 bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-600 focus:ring-offset-yellow-600 text-white w-2/3 transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Register</button>
+                </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="flex items-center justify-center mt-6">
             <a href="{{ route('login') }}"
-                class="inline-flex items-center text-xs font-thin text-center text-gray-500 hover:text-gray-700 dark:text-gray-100 dark:hover:text-white">
-                <span class="ml-2">
-                    Already have an account? Login
-                </span>
+                class="inline-flex items-center text-sm font-medium text-center text-gray-600 hover:text-gray-800">
+                <span class="ml-2">Already have an account? Login</span>
             </a>
         </div>
 
         <!-- Add this modal to your registration blade template -->
         <div id="verificationModal"
             class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
-            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="relative top-20 mx-auto p-5 border w-96 shadow-xl rounded-xl bg-white/95 backdrop-blur">
                 <div class="mt-3 text-center">
-                    <h3 class="text-lg leading-6 font-medium text-gray-900">Email Verification</h3>
+                    <h3 class="text-lg leading-6 font-semibold text-gray-900">Email verification</h3>
                     <div class="mt-2 px-7 py-3">
-                        <p class="text-sm text-gray-500">
-                            A verification code has been sent to your email. Please enter the code below.
-                        </p>
+                        <p class="text-sm text-gray-500">A verification code has been sent to your email. Enter the 6-digit code below.</p>
                         <input type="text" id="verification-code" placeholder="Enter 6-digit code"
-                            class="mt-4 w-full px-3 py-2 border rounded-md">
+                            class="mt-4 w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <div id="verification-error" class="text-red-500 hidden mt-2"></div>
                     </div>
                     <div class="items-center px-4 py-3">
                         <button id="verifyButton"
-                            class="px-4 py-2 bg-blue-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                            class="px-4 py-2 bg-blue-500 text-white text-base font-semibold rounded-lg w-full shadow-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300">
                             Verify
                         </button>
                     </div>

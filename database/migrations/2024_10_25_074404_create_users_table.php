@@ -23,6 +23,7 @@ class CreateUsersTable extends Migration
             $table->text('bio')->nullable();
             $table->date('birthdate')->nullable();
             $table->string('location')->nullable();
+            $table->enum('role', ['admin', 'moderator', 'user'])->default('user');
             $table->rememberToken();
             $table->timestamps();
         });

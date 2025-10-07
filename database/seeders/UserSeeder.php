@@ -9,6 +9,10 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->count(50)->create();
+        // Mặc định mọi user seed đều có role 'user'
+        User::factory()
+            ->count(50)
+            ->state(fn() => ['role' => 'user'])
+            ->create();
     }
 }

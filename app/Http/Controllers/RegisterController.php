@@ -18,14 +18,38 @@ class RegisterController extends Controller
     }
     public function register(Request $request)
     {
-        $validatedData = $request->validate([
+        $rules = [
             'name' => 'required|string|max:255',
-            'username' => 'required|string|unique:users|max:255',
-            'email' => 'required|string|email|unique:users|max:255',
+            'username' => 'required|string|unique:users,username|max:255',
+            'email' => 'required|string|email|unique:users,email|max:255',
             'password' => 'required|string|min:8|confirmed',
             'birthday' => 'required|date',
             'location' => 'required|string'
-        ]);
+        ];
+
+        $messages = [
+            'required' => ':attribute is required.',
+            'string' => ':attribute must be a string.',
+            'max' => ':attribute may not be greater than :max characters.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.unique' => 'This email is already registered.',
+            'username.unique' => 'This username is already taken.',
+            'password.min' => 'Password must be at least :min characters.',
+            'password.confirmed' => 'Password confirmation does not match.',
+            'date' => ':attribute must be a valid date.'
+        ];
+
+        $attributes = [
+            'name' => 'Full name',
+            'username' => 'Username',
+            'email' => 'Email',
+            'password' => 'Password',
+            'password_confirmation' => 'Password confirmation',
+            'birthday' => 'Birthday',
+            'location' => 'Province/City'
+        ];
+
+        $validatedData = $request->validate($rules, $messages, $attributes);
 
         // Generate verification code
         $verificationCode = Str::random(6);
@@ -50,10 +74,21 @@ class RegisterController extends Controller
 
     public function verifyEmail(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'verification_code' => 'required|string'
-        ]);
+        $request->validate(
+            [
+                'email' => 'required|email',
+                'verification_code' => 'required|string'
+            ],
+            [
+                'email.required' => 'Email is required.',
+                'email.email' => 'Please enter a valid email address.',
+                'verification_code.required' => 'Verification code is required.'
+            ],
+            [
+                'email' => 'Email',
+                'verification_code' => 'Verification code'
+            ]
+        );
 
         $cachedData = Cache::get('verification_' . $request->email);
 
@@ -77,8 +112,9 @@ class RegisterController extends Controller
             'username' => $cachedData['userData']['username'],
             'email' => $request->email,
             'password' => Hash::make($cachedData['userData']['password']),
-            'birthday' => $cachedData['userData']['birthday'],
-            'location' => $cachedData['userData']['location']
+            'birthdate' => $cachedData['userData']['birthday'],
+            'location' => $cachedData['userData']['location'],
+            'role' => 'user'
         ]);
 
         // Clear verification cache
@@ -90,3 +126,4 @@ class RegisterController extends Controller
         ]);
     }
 }
+ 

@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
             PostSeeder::class,
             CommentSeeder::class,
             LikeSeeder::class,
-            FriendSeeder::class,
             FollowSeeder::class,
             NotificationSeeder::class,
         ]);

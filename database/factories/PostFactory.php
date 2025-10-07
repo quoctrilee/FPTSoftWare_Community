@@ -14,16 +14,36 @@ class PostFactory extends Factory
 
     public function definition(): array
     {
-        // Tải ảnh từ Lorem Picsum và lưu vào thư mục public
-        $imageUrl = 'https://picsum.photos/200/300';
-        $imageContents = file_get_contents($imageUrl);
-        $imageName = Str::random(10) . '.jpg';
-        Storage::disk('public')->put('post_images/' . $imageName, $imageContents);
+        // Tải ảnh từ internet (Picsum) khi seed; có timeout và fallback an toàn
+        $storagePath = storage_path('app/public/post_images');
+        if (!is_dir($storagePath)) {
+            mkdir($storagePath, 0775, true);
+        }
+
+        $imageRelativePath = null;
+        $width = 800;
+        $height = 600;
+        $randomSeed = Str::random(8);
+        $imageUrl = "https://picsum.photos/seed/{$randomSeed}/{$width}/{$height}";
+
+        $context = stream_context_create([
+            'http' => [ 'timeout' => 5 ],
+            'https' => [ 'timeout' => 5 ],
+        ]);
+
+        $imageBinary = @file_get_contents($imageUrl, false, $context);
+        if ($imageBinary !== false && strlen($imageBinary) > 0) {
+            $imageName = Str::random(10) . '.jpg';
+            $destinationPath = $storagePath . DIRECTORY_SEPARATOR . $imageName;
+            if (@file_put_contents($destinationPath, $imageBinary) !== false) {
+                $imageRelativePath = 'post_images/' . $imageName;
+            }
+        }
 
         return [
             'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
             'content' => $this->faker->paragraph,
-            'image' => 'post_images/' . $imageName, // Lưu đường dẫn ảnh vào cơ sở dữ liệu
+            'image' => $imageRelativePath, // Lưu đường dẫn ảnh vào cơ sở dữ liệu (có thể null nếu tải lỗi)
             'file' => $this->faker->filePath(),
         ];
     }
