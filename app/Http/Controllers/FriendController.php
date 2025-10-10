@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Follow;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class FriendController extends Controller
 {
@@ -57,6 +59,16 @@ class FriendController extends Controller
                     'followed_user_id' => $friendId,
                 ]);
                 $status = 'friended';
+
+                // Tạo thông báo cho người được follow
+                DB::table('notifications')->insert([
+                    'user_id' => $friendId,
+                    'sender_id' => $currentUser->id,
+                    'type' => 'follow',
+                    'data' => json_encode(['followed_by' => $currentUser->id]),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
 
             return response()->json([

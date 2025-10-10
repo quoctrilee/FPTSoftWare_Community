@@ -26,6 +26,14 @@ class ProfileController extends Controller
             ->take(3)
             ->get();
 
+        // Kiểm tra xem user hiện tại có đang follow người dùng được xem không
+        $isFollowing = false;
+        if ($currentUser && $currentUser->id !== $user->id) {
+            $isFollowing = \App\Models\Follow::where('user_id', $currentUser->id)
+                ->where('followed_user_id', $user->id)
+                ->exists();
+        }
+
         $posts = Post::with('user')
             ->where('user_id', $user->id)
             ->withCount('comments', 'likes')
@@ -36,7 +44,7 @@ class ProfileController extends Controller
             return response()->json($posts);
         }
 
-        return view('profile', compact('user', 'currentUser', 'posts', 'topFollowers'));
+        return view('profile', compact('user', 'currentUser', 'posts', 'topFollowers', 'isFollowing'));
     }
 
     public function loadMorePosts(Request $request)

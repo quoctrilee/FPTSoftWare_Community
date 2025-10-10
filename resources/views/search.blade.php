@@ -13,7 +13,7 @@
                         </svg>
                     </button>
                 </span>
-                <input type="search" name="search" placeholder="Search..." "
+                <input type="search" name="search" placeholder="Tìm kiếm mọi người và bài viết..." "
                     class="w-full py-2 pl-10 text-sm dark:border- rounded-md focus:outline-none dark:bg-gray-100 dark:text-gray-800 focus:dark:bg-gray-50"
                     autocomplete="off">
                 <input type="hidden" name="type" value="user">

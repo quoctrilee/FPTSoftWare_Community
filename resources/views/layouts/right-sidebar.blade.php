@@ -18,8 +18,20 @@
         </form>
     </div>
 
-    <div class="bg-gray-100 rounded-lg p-4 border border-gray-300">
-        <h3 class="font-semibold">Thông báo</h3>
+    <div class="bg-gray-100 rounded-lg p-4 border border-gray-300 flex flex-col h-[calc(100vh-110px)]">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-lg">Thông báo</h3>
+            <button id="mark-all-read" class="text-sm text-blue-600 hover:text-blue-800">
+                Đánh dấu tất cả đã đọc
+            </button>
+        </div>
+        
+        <div id="notifications-container" class="space-y-2 overflow-y-auto flex-1">
+            <!-- Notifications will be loaded here -->
+            <div class="text-center text-gray-500 py-4">
+                <p>Đang tải thông báo...</p>
+            </div>
+        </div>
     </div>
 
 </div>

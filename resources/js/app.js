@@ -10,3 +10,6 @@ import './load-more-posts-profile';
 import './load-friend-button';
 import './mail';
 import './post-actions';
+import './follow-button';
+import './notifications';
+import './notifications-page';

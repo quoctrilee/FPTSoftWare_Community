@@ -10,7 +10,7 @@ class Post extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'content', 'file',
+        'user_id', 'content', 'file', 'image',
     ];
 
     public function user()

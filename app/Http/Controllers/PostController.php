@@ -135,6 +135,8 @@ class PostController extends Controller
             if ($postOwnerId != $user->id) {
                 DB::table('notifications')->insert([
                     'user_id' => $postOwnerId,
+                    'sender_id' => $user->id,
+                    'post_id' => $postId,
                     'type' => 'like',
                     'data' => json_encode(['post_id' => $postId, 'liked_by' => $user->id]),
                     'created_at' => now(),
@@ -178,6 +180,8 @@ class PostController extends Controller
         if ($postOwnerId != $user->id) {
             DB::table('notifications')->insert([
                 'user_id' => $postOwnerId,
+                'sender_id' => $user->id,
+                'post_id' => $postId,
                 'type' => 'comment',
                 'data' => json_encode(['post_id' => $postId, 'commented_by' => $user->id, 'content' => $content]),
                 'created_at' => now(),

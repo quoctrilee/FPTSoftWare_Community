@@ -38,13 +38,18 @@
             <span class="text-gray-600">{{ $user->followers_count }} người theo dõi</span>
         </div>
 
-        <!-- Edit Profile Button -->
+        <!-- Edit Profile Button or Follow Button -->
         @if($currentUser && $currentUser->id === $user->id)
             <a href="{{ route('profile.edit', ['username' => $user->username]) }}" class="block w-full">
                 <button class="w-full py-2 px-4 border border-gray-300 rounded-lg text-center">
                     Chỉnh sửa trang cá nhân
                 </button>
             </a>
+        @else
+            <button id="follow-button" data-user-id="{{ $user->id }}" 
+                class="w-full py-2 px-4 rounded-lg text-center {{ $isFollowing ? 'bg-gray-200 text-gray-700' : 'bg-blue-600 text-white' }}">
+                {{ $isFollowing ? 'Đang theo dõi' : 'Theo dõi' }}
+            </button>
         @endif
 
         <!-- Navigation Tabs -->

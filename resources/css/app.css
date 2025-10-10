@@ -5,3 +5,20 @@
 body{
     margin: 0 auto;
 }
+
+/* Notification card animations */
+.notification-card {
+    transition: all 0.3s ease;
+}
+
+.notification-card:hover {
+    transform: translateX(-2px);
+}
+
+.delete-notification {
+    transition: all 0.2s ease;
+}
+
+.delete-notification:hover {
+    transform: scale(1.1);
+}
