@@ -52,13 +52,46 @@
             </svg>
             <span class="hidden md:inline">Đang theo dõi</span>
         </a>
-        <a href="#" style="margin-top: 166px;"
-            class="flex items-center space-x-2 p-2 hover:bg-gray-200 rounded-lg transition duration-200 ease-in-out active:bg-gray-300 mt-44">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
-                </path>
-            </svg>
-            <span class="hidden md:inline">Xem thêm</span>
-        </a>
+        <div class="relative" style="margin-top: 190px;">
+            <button id="more-menu-btn"
+                class="flex items-center space-x-2 p-2 w-full hover:bg-gray-200 rounded-lg transition duration-200 ease-in-out active:bg-gray-300">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                    </path>
+                </svg>
+                <span class="hidden md:inline">Xem thêm</span>
+            </button>
+            
+            <!-- Dropdown Menu -->
+            <div id="more-dropdown" class="hidden absolute bottom-full left-0 mb-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+                <form action="{{ route('logout') }}" method="POST" class="w-full">
+                    @csrf
+                    <button type="submit" class="flex items-center space-x-2 px-4 py-2 w-full text-left hover:bg-gray-100 transition duration-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        <span>Đăng xuất</span>
+                    </button>
+                </form>
+            </div>
+        </div>
     </nav>
 </div>
+
+<script>
+    // Toggle dropdown menu
+    document.getElementById('more-menu-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const dropdown = document.getElementById('more-dropdown');
+        dropdown.classList.toggle('hidden');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const moreBtn = document.getElementById('more-menu-btn');
+        const dropdown = document.getElementById('more-dropdown');
+        if (!moreBtn.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+</script>
