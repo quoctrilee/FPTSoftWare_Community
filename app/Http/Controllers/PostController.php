@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
 use Illuminate\Support\Str;
 use Spatie\Image\Image as SpatieImage;
 
@@ -218,7 +218,8 @@ class PostController extends Controller
                 $originalImage = $this->resizeImage($image, 600, 600);
                 $resizedPath = 'post_images/' . $filename;
 
-                file_put_contents(storage_path('app/public/' . $resizedPath), $originalImage);
+                // Lưu ảnh đã resize vào storage/public qua Storage để đảm bảo tương thích môi trường
+                Storage::disk('public')->put($resizedPath, $originalImage);
                 $imagePaths[] = $resizedPath;
             }
             $post->image = implode(',', $imagePaths);
@@ -240,57 +241,41 @@ class PostController extends Controller
         return redirect()->route('home');
     }
 
-    // Helper method for image resizing using PHP GD
+    // Helper method for image resizing using Intervention Image
     private function resizeImage($image, $maxWidth, $maxHeight)
     {
-        // Get original image dimensions
-        list($originalWidth, $originalHeight) = getimagesize($image->getRealPath());
+        // Dùng Intervention Image để mở, xoay đúng EXIF; chỉ resize nếu vượt quá ngưỡng
+        $extension = strtolower($image->getClientOriginalExtension());
+        $img = Image::read($image->getRealPath())->orient();
 
-        // Calculate resize ratio
-        $ratio = min($maxWidth / $originalWidth, $maxHeight / $originalHeight);
-        $newWidth = round($originalWidth * $ratio);
-        $newHeight = round($originalHeight * $ratio);
+        $originalWidth = $img->width();
+        $originalHeight = $img->height();
 
-        // Create new image
-        $sourceImage = imagecreatefromstring(file_get_contents($image->getRealPath()));
-        $resizedImage = imagecreatetruecolor($newWidth, $newHeight);
-
-        // Preserve transparency for PNG and GIF
-        imagealphablending($resizedImage, false);
-        imagesavealpha($resizedImage, true);
-
-        // Resize image
-        imagecopyresampled(
-            $resizedImage,
-            $sourceImage,
-            0,
-            0,
-            0,
-            0,
-            $newWidth,
-            $newHeight,
-            $originalWidth,
-            $originalHeight
-        );
-
-        // Output image to buffer
-        ob_start();
-        switch ($image->getClientOriginalExtension()) {
-            case 'png':
-                imagepng($resizedImage, null, 8);
-                break;
-            case 'gif':
-                imagegif($resizedImage);
-                break;
-            default:
-                imagejpeg($resizedImage, null, 85);
+        // Nếu ảnh đã nhỏ hơn hoặc bằng ngưỡng, trả nguyên bytes để tránh chỉnh sửa không cần thiết
+        if ($originalWidth <= $maxWidth && $originalHeight <= $maxHeight) {
+            return file_get_contents($image->getRealPath());
         }
-        $imageData = ob_get_clean();
 
-        // Free up memory
-        imagedestroy($sourceImage);
-        imagedestroy($resizedImage);
+        // Tính toán kích thước mục tiêu theo tỉ lệ để không vượt quá khung và không méo
+        $scale = min($maxWidth / $originalWidth, $maxHeight / $originalHeight, 1);
+        $targetWidth = (int) floor($originalWidth * $scale);
+        $targetHeight = (int) floor($originalHeight * $scale);
+        if ($targetWidth > 0 && $targetHeight > 0 && ($targetWidth !== $originalWidth || $targetHeight !== $originalHeight)) {
+            $img->resize($targetWidth, $targetHeight);
+        }
 
-        return $imageData;
+        // Encode về định dạng tương ứng, ưu tiên chất lượng hợp lý để giảm dung lượng
+        switch ($extension) {
+            case 'png':
+                // Mức nén ~80 để cân bằng chất lượng/kích thước
+                return (string) $img->toPng(80);
+            case 'gif':
+                return (string) $img->toGif();
+            case 'webp':
+                return (string) $img->toWebp(80);
+            default:
+                // Mặc định jpg chất lượng 82 để tối ưu kích thước
+                return (string) $img->toJpeg(82);
+        }
     }
 }
