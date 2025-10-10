@@ -9,3 +9,4 @@ import './load-my-profile';
 import './load-more-posts-profile';
 import './load-friend-button';
 import './mail';
+import './post-actions';

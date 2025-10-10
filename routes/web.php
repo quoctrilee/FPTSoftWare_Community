@@ -40,6 +40,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/comment', [PostController::class, 'comment'])->name('comment');
     Route::post('/create-post', [PostController::class, 'createPost'])->name('create-post');
 
+    // post manage
+    Route::post('/post/{post}/update', [PostController::class, 'updatePost'])->name('post.update');
+    Route::post('/post/{post}/delete', [PostController::class, 'deletePost'])->name('post.delete');
+
     // search
     Route::get('/search-view', [SearchController::class, 'index'])->name('search-view');
     Route::get('/search/{search?}', [SearchController::class, 'search'])->name('search');

@@ -241,6 +241,42 @@ class PostController extends Controller
         return redirect()->route('home');
     }
 
+    public function updatePost(Request $request, Post $post)
+    {
+        $this->validate($request, [
+            'content' => 'required|string|max:1000',
+        ]);
+
+        if (Auth::id() !== $post->user_id) {
+            abort(403);
+        }
+
+        $post->content = $request->input('content');
+        $post->save();
+
+        // Trả về JSON nếu là AJAX
+        if ($request->ajax()) {
+            return response()->json(['success' => true, 'post' => $post]);
+        }
+
+        return back();
+    }
+
+    public function deletePost(Request $request, Post $post)
+    {
+        if (Auth::id() !== $post->user_id) {
+            abort(403);
+        }
+
+        $post->delete();
+
+        if ($request->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        return back();
+    }
+
     // Helper method for image resizing using Intervention Image
     private function resizeImage($image, $maxWidth, $maxHeight)
     {

@@ -83,13 +83,27 @@
                     @foreach ($posts as $post)
                         <div class="bg-white border-b-2 border-gray-200 post-item" data-post-id="{{ $post->id }}">
                             <div class="p-4">
-                                <div class="flex items-center space-x-3">
-                                    <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
-                                        class="w-10 h-10 rounded-full">
-                                    <div>
-                                        <div class="font-semibold">{{ $post->user->name }}</div>
-                                        <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <img src="{{ asset('storage/' . $post->user->profile_picture) }}" alt="User"
+                                            class="w-10 h-10 rounded-full">
+                                        <div>
+                                            <div class="font-semibold">{{ $post->user->name }}</div>
+                                            <div class="text-gray-500 text-sm">{{ $post->created_at->diffForHumans() }}</div>
+                                        </div>
                                     </div>
+                                    @if (auth()->id() === $post->user_id)
+                                        <div class="relative">
+                                            <button class="post-menu-btn p-2 rounded-full hover:bg-gray-100" aria-haspopup="true" aria-expanded="false" data-post-id="{{ $post->id }}">⋯</button>
+                                            <div class="post-menu hidden absolute right-0 mt-2 w-36 bg-white border rounded-md shadow z-10" data-post-id="{{ $post->id }}">
+                                                <button class="w-full text-left px-4 py-2 hover:bg-gray-100 post-edit-btn" data-post-id="{{ $post->id }}" data-post-content="{{ e($post->content) }}">Sửa bài viết</button>
+                                                <form method="post" action="{{ route('post.delete', ['post' => $post->id]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 post-delete-btn" data-post-id="{{ $post->id }}">Xóa bài viết</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
                                 <p class="mt-3">{{ $post->content }}</p>
 
@@ -158,4 +172,18 @@
     <div id="profile-info"></div>
     <div id="profile-friend-list"></div>
     </main>
+    <!-- Edit Modal -->
+    <div id="post-edit-modal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+        <div class="bg-white w-full max-w-lg rounded-md p-4">
+            <h3 class="text-lg font-semibold mb-3">Sửa bài viết</h3>
+            <form id="post-edit-form" method="post">
+                @csrf
+                <textarea name="content" id="post-edit-content" rows="4" class="w-full border rounded p-2" required></textarea>
+                <div class="mt-3 flex justify-end gap-2">
+                    <button type="button" id="post-edit-cancel" class="px-4 py-2 border rounded">Hủy</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
