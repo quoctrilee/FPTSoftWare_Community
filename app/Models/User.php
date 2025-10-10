@@ -40,6 +40,11 @@ class User extends Authenticatable
         return $this->hasMany(Follow::class);
     }
 
+    public function followers()
+    {
+        return $this->hasMany(Follow::class, 'followed_user_id');
+    }
+
 
     public function likes()
     {

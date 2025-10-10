@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Friend;
+use App\Models\Follow;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,14 +13,14 @@ class FriendController extends Controller
         // Lấy người dùng hiện tại đã được xác thực
         $currentUser = Auth::user();
 
-        // Truy vấn danh sách bạn bè của người dùng hiện tại
-        $friends = Friend::where('user_id', $currentUser->id)
-            ->with('user') // Tải mối quan hệ 'user' liên quan đến mỗi bản ghi 'Friend'
+        // Danh sách người dùng hiện tại đang theo dõi
+        $follows = Follow::where('user_id', $currentUser->id)
+            ->with('followedUser')
             ->get();
 
 
-        // Trả về view 'friends' với các biến 'currentUser' và 'friends'
-        return view('friends', compact('currentUser', 'friends'));
+        // Trả về view 'friends' với các biến 'currentUser' và 'follows'
+        return view('friends', compact('currentUser', 'follows'));
     }
 
     public function manageFriend(Request $request)
@@ -41,20 +41,20 @@ class FriendController extends Controller
             ], 400);
         }
 
-        $isFriend = Friend::where('user_id', $currentUser->id)
-            ->where('friend_id', $friendId)
+        $isFollowing = Follow::where('user_id', $currentUser->id)
+            ->where('followed_user_id', $friendId)
             ->first();
 
         try {
-            if ($isFriend) {
-                // Nếu đã kết bạn, hủy kết bạn
-                $isFriend->delete();
+            if ($isFollowing) {
+                // Nếu đang theo dõi, thì hủy theo dõi
+                $isFollowing->delete();
                 $status = 'unfriended';
             } else {
-                // Nếu chưa kết bạn, thêm kết bạn
-                Friend::create([
+                // Nếu chưa theo dõi, tạo follow
+                Follow::create([
                     'user_id' => $currentUser->id,
-                    'friend_id' => $friendId,
+                    'followed_user_id' => $friendId,
                 ]);
                 $status = 'friended';
             }

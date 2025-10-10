@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('profile')
-    @include('create-post-form')
+    @if($currentUser && $currentUser->id === $user->id)
+        @include('create-post-form')
+    @endif
     <div class="max-w-2xl w-full p-4 bg-white rounded-md h-max" id="profile-page">
         <!-- Profile Header -->
         <div class="flex items-center justify-between mb-6">
@@ -26,52 +28,55 @@
         <!-- Followers Section -->
         <div class="flex items-center gap-2 mb-6">
             <div class="flex -space-x-2">
-                <div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
-                    <img src="#" alt="Follower 1" class="w-full h-full object-cover" />
-                </div>
-                <div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
-                    <img src="#" alt="Follower 2" class="w-full h-full object-cover" />
-                </div>
-                <div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
-                    <img src="#" alt="Follower 3" class="w-full h-full object-cover" />
-                </div>
+                @foreach($topFollowers as $follow)
+                    <div class="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
+                        <img src="{{ asset('storage/' . $follow->user->profile_picture) }}" alt="Follower"
+                            class="w-full h-full object-cover" />
+                    </div>
+                @endforeach
             </div>
-            <span class="text-gray-600">{{ $user->follows->count() }} người theo dõi</span>
+            <span class="text-gray-600">{{ $user->followers_count }} người theo dõi</span>
         </div>
 
         <!-- Edit Profile Button -->
-        <button class="w-full py-2 px-4 border border-gray-300 rounded-lg text-center">
-            Chỉnh sửa trang cá nhân
-        </button>
+        @if($currentUser && $currentUser->id === $user->id)
+            <a href="{{ route('profile.edit', ['username' => $user->username]) }}" class="block w-full">
+                <button class="w-full py-2 px-4 border border-gray-300 rounded-lg text-center">
+                    Chỉnh sửa trang cá nhân
+                </button>
+            </a>
+        @endif
 
         <!-- Navigation Tabs -->
         <div class="flex justify-center mt-4">
             <div class="flex w-full max-w-xxl space-x-4 border-b-2 border-gray-300">
-                <button class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Bài
-                    viết</button>
-                <button class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Thông
-                    tin</button>
-                <button class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Bạn
-                    bè</button>
+                <a href="{{ route('profile', ['username' => $user->username]) }}"
+                    class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Bài viết</a>
+                <a href="{{ route('profile.info', ['username' => $user->username]) }}"
+                    class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Thông tin</a>
+                <a href="{{ route('profile.followers', ['username' => $user->username]) }}"
+                    class="flex-1 px-4 py-3 text-center text-gray-600 hover:text-black focus:outline-none">Người theo dõi</a>
             </div>
         </div>
 
         <main>
             <div id="profile-post">
                 <!-- New Post Input -->
-                <div class="flex items-center gap-4 mt-1 p-4 border-b border-gray-200">
-                    <div class="w-10 h-10 rounded-full overflow-hidden">
-                        <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="User avatar"
-                            class="w-full h-full object-cover" />
+                @if($currentUser && $currentUser->id === $user->id)
+                    <div class="flex items-center gap-4 mt-1 p-4 border-b border-gray-200">
+                        <div class="w-10 h-10 rounded-full overflow-hidden">
+                            <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="User avatar"
+                                class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1">
+                            <input onclick="openModal()" id="profile-input" type="text" placeholder="Có gì mới?"
+                                class="w-full p-2 outline-none" />
+                        </div>
+                        <button class="px-4 py-1 bg-gray-200 rounded-full text-gray-500">
+                            Đăng
+                        </button>
                     </div>
-                    <div class="flex-1">
-                        <input onclick="openModal()" id="profile-input" type="text" placeholder="Có gì mới?"
-                            class="w-full p-2 outline-none" />
-                    </div>
-                    <button class="px-4 py-1 bg-gray-200 rounded-full text-gray-500">
-                        Đăng
-                    </button>
-                </div>
+                @endif
 
                 {{-- post --}}
                 <div class="space-y-4" id="post-container" data-username="{{$user->username}}">

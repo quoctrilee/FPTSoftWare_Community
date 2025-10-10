@@ -48,6 +48,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/manage-friend', [FriendController::class, 'manageFriend'])->name('manage-friend');
 
     // profile
-    Route::get('{username}', [ProfileController::class, 'index'])->name('profile');
     Route::get('/{username}/friends', [FriendController::class, 'index'])->name('friends');
+    Route::get('/{username}/info', [ProfileController::class, 'info'])->name('profile.info');
+    Route::get('/{username}/followers', [ProfileController::class, 'followers'])->name('profile.followers');
+    Route::get('/{username}/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    Route::get('{username}', [ProfileController::class, 'index'])->name('profile');
 });

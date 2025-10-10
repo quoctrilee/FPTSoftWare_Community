@@ -16,9 +16,15 @@ class ProfileController extends Controller
         $page = $request->input('page', 1);
 
         $user = User::where('username', $request->username)
-            ->withCount('follows')
-            ->with('friends')
+            ->withCount(['followers'])
             ->firstOrFail();
+
+        // Lấy tối đa 3 người theo dõi gần nhất kèm thông tin user để hiển thị avatar
+        $topFollowers = \App\Models\Follow::with('user')
+            ->where('followed_user_id', $user->id)
+            ->latest()
+            ->take(3)
+            ->get();
 
         $posts = Post::with('user')
             ->where('user_id', $user->id)
@@ -30,7 +36,7 @@ class ProfileController extends Controller
             return response()->json($posts);
         }
 
-        return view('profile', compact('user', 'currentUser', 'posts'));
+        return view('profile', compact('user', 'currentUser', 'posts', 'topFollowers'));
     }
 
     public function loadMorePosts(Request $request)
@@ -49,5 +55,76 @@ class ProfileController extends Controller
 
 
         return response()->json($posts);
+    }
+
+    public function edit(Request $request, string $username)
+    {
+        $currentUser = Auth::user();
+        $user = User::where('username', $username)->firstOrFail();
+
+        // Chỉ cho phép sửa trang cá nhân của chính mình
+        abort_unless($currentUser && $currentUser->id === $user->id, 403);
+
+        return view('profile-edit', compact('user', 'currentUser'));
+    }
+
+    public function update(Request $request)
+    {
+        $currentUser = Auth::user();
+
+        $validated = $request->validate([
+            'username' => 'required|string|max:255|unique:users,username,' . $currentUser->id,
+            'bio' => 'nullable|string',
+            'birthdate' => 'nullable|date',
+            'location' => 'nullable|string|max:255',
+        ]);
+
+        $currentUser->update($validated);
+
+        return redirect()->route('profile.edit', ['username' => $currentUser->username])
+            ->with('status', 'Cập nhật thành công');
+    }
+
+    public function updateAvatar(Request $request)
+    {
+        $currentUser = Auth::user();
+
+        $request->validate([
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        // Lưu file avatar vào disk public/profile_pictures
+        $path = $request->file('avatar')->store('profile_pictures', 'public');
+
+        $currentUser->profile_picture = $path;
+        $currentUser->save();
+
+        return response()->json([
+            'status' => 'success',
+            'avatar_url' => asset('storage/' . $path),
+        ]);
+    }
+
+    public function info(Request $request, string $username)
+    {
+        $currentUser = Auth::user();
+        $user = User::where('username', $username)
+            ->withCount(['followers'])
+            ->firstOrFail();
+
+        return view('profile-info', compact('user', 'currentUser'));
+    }
+
+    public function followers(Request $request, string $username)
+    {
+        $currentUser = Auth::user();
+        $user = User::where('username', $username)->firstOrFail();
+
+        $followers = \App\Models\Follow::with('user')
+            ->where('followed_user_id', $user->id)
+            ->latest()
+            ->paginate(20);
+
+        return view('profile-followers', compact('user', 'currentUser', 'followers'));
     }
 }
