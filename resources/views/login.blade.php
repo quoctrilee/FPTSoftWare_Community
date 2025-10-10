@@ -19,7 +19,7 @@
     <div
         class="flex flex-col w-full max-w-md px-4 py-8 bg-blue-100 rounded-lg shadow dark:bg-gray-800 sm:px-6 md:px-8 lg:px-10">
         <div class="self-center mb-6 text-xl font-light text-gray-600 sm:text-2xl dark:text-white">
-            Login To Your Account
+            Đăng nhập vào tài khoản
         </div>
         <div class="mt-8">
             <form action="{{ route('login') }}" autoComplete="off" method="POST">
@@ -37,7 +37,7 @@
                         </span>
                         <input type="text" id="sign-in-email" name="email"
                             class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Your email" />
+                            placeholder="Email của bạn" />
                     </div>
                     @error('email')
                         <div class="text-red-600 mt-2 text-sm ">{{ $message }}</div>
@@ -56,7 +56,7 @@
                         </span>
                         <input type="password" name="password" id="sign-in-password"
                             class="rounded-r-lg flex-1 appearance-none border border-gray-300 w-full py-2 px-4 bg-white text-gray-700 placeholder-gray-400 shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
-                            placeholder="Your password" />
+                            placeholder="Mật khẩu của bạn" />
                     </div>
                     @error('password')
                         <div class="text-red-600 mt-2 text-sm ">{{ $message }}</div>
@@ -75,14 +75,14 @@
                     <div class="flex ml-auto">
                         <a href="#"
                             class="inline-flex text-xs font-thin text-gray-500 sm:text-sm dark:text-gray-100 hover:text-gray-700 dark:hover:text-white">
-                            Forgot Your Password?
+                            Quên mật khẩu?
                         </a>
                     </div>
                 </div>
                 <div class="flex w-full">
                     <button type="submit"
                         class="py-2 px-4 bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-600 focus:ring-offset-yellow-600 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg">
-                        Login
+                        Đăng nhập
                     </button>
                 </div>
             </form>
@@ -92,7 +92,7 @@
             <a href="{{ route('register') }}"
                 class="inline-flex items-center text-xs font-thin text-center text-gray-500 hover:text-gray-700 dark:text-gray-100 dark:hover:text-white">
                 <span class="ml-2">
-                    You don't have an account?
+                    Bạn chưa có tài khoản?
                 </span>
             </a>
         </div>

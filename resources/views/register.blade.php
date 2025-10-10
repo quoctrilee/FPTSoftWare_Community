@@ -19,23 +19,23 @@
     <div
         class="flex flex-col w-full max-w-2xl px-0 py-8 bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl ring-1 ring-white/60 sm:px-0 md:px-0 overflow-hidden">
         <div class="self-center mb-2 text-2xl font-semibold text-gray-800">
-            Create your account
+            Tạo tài khoản của bạn
         </div>
-        <p class="self-center mb-6 text-sm text-gray-500">Join FPT SoftWare Community to connect and share</p>
+        <p class="self-center mb-6 text-sm text-gray-500">Tham gia Cộng đồng FPT SoftWare để kết nối và chia sẻ</p>
         <div class="w-full">
             <div id="card-slider" class="flex w-full transition-transform duration-500 ease-in-out">
                 <div id="card-personal" class="min-w-full px-6 sm:px-8 md:px-10">
                     <div class="p-4 rounded-xl ring-1 ring-gray-200 bg-white">
-                <div class="mb-4 text-lg font-semibold text-gray-800">Personal information</div>
+                <div class="mb-4 text-lg font-semibold text-gray-800">Thông tin cá nhân</div>
                 <div class="flex flex-col mb-4">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="name">Full name</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="name">Họ và tên</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.761 0 5-2.686 5-6s-2.239-6-5-6-5 2.686-5 6 2.239 6 5 6zm0 2c-4.418 0-8 2.239-8 5v3h16v-3c0-2.761-3.582-5-8-5z"/></svg>
                         </span>
                         <input type="text" id="name" name="name" value="{{ old('name') }}"
                             class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Enter your full name" required />
+                            placeholder="Nhập họ và tên của bạn" required />
                     </div>
                     @error('name')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="flex flex-col mb-4">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="birthday">Birthday</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="birthday">Ngày sinh</label>
                     <input type="date" id="birthday" name="birthday" value="{{ old('birthday') }}"
                         class="px-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         required />
@@ -53,11 +53,11 @@
                 </div>
 
                 <div class="flex flex-col mb-2">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="location">Province/City</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="location">Tỉnh/Thành phố</label>
                     <select id="location" name="location"
                         class="px-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         required>
-                        <option value="">Select location</option>
+                        <option value="">Chọn tỉnh/thành phố</option>
                             <option value="An Giang">An Giang</option>
                             <option value="Bà Rịa-Vũng Tàu">Bà Rịa-Vũng Tàu</option>
                             <option value="Bắc Giang">Bắc Giang</option>
@@ -128,23 +128,23 @@
                 </div>
                 <div class="flex w-full mt-4">
                     <button id="to-account-card" type="button"
-                        class="py-3 px-4 bg-blue-500 hover:bg-blue-600 focus:ring-blue-600 focus:ring-offset-blue-600 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Next</button>
+                        class="py-3 px-4 bg-blue-500 hover:bg-blue-600 focus:ring-blue-600 focus:ring-offset-blue-600 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Tiếp theo</button>
                 </div>
                     </div>
                 </div>
 
                 <div id="card-account" class="min-w-full px-6 sm:px-8 md:px-10">
                     <div class="p-4 rounded-xl ring-1 ring-gray-200 bg-white">
-                <div class="mb-4 text-lg font-semibold text-gray-800">Account information</div>
+                <div class="mb-4 text-lg font-semibold text-gray-800">Thông tin tài khoản</div>
                 <div class="flex flex-col mb-4">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="username">Username</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="username">Tên đăng nhập</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zM4 20c0-2.21 3.58-4 8-4s8 1.79 8 4v2H4v-2z"/></svg>
                         </span>
                         <input type="text" id="username" name="username" value="{{ old('username') }}"
                             class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Enter your username" required />
+                            placeholder="Nhập tên đăng nhập" required />
                     </div>
                     @error('username')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
@@ -159,7 +159,7 @@
                         </span>
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                             class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Enter your email" required />
+                            placeholder="Nhập email của bạn" required />
                     </div>
                     @error('email')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
@@ -167,14 +167,14 @@
                 </div>
 
                 <div class="flex flex-col mb-4">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="password">Password</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="password">Mật khẩu</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
                             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8V7a5 5 0 0 0-10 0v1H5v14h14V8h-2zm-8-1a3 3 0 0 1 6 0v1H9V7z"/></svg>
                         </span>
                         <input type="password" id="password" name="password"
                             class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Enter your password" required />
+                            placeholder="Nhập mật khẩu" required />
                     </div>
                     @error('password')
                         <div class="text-red-600 mt-2 text-sm">{{ $message }}</div>
@@ -182,22 +182,22 @@
                 </div>
 
                 <div class="flex flex-col mb-6">
-                    <label class="mb-1 text-sm font-medium text-gray-700" for="password_confirmation">Confirm password</label>
+                    <label class="mb-1 text-sm font-medium text-gray-700" for="password_confirmation">Xác nhận mật khẩu</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items中心 pl-3 text-gray-400">
                             <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8V7a5 5 0 0 0-10 0v1H5v14h14V8h-2zm-8-1a3 3 0 0 1 6 0v1H9V7z"/></svg>
                         </span>
                         <input type="password" id="password_confirmation" name="password_confirmation"
                             class="pl-10 pr-4 py-2 w-full rounded-lg border border-gray-300 bg-white text-gray-700 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Re-enter your password" required />
+                            placeholder="Nhập lại mật khẩu" required />
                     </div>
                 </div>
 
                 <div class="flex w-full gap-3">
                     <button id="back-to-personal" type="button"
-                        class="py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-800 w-1/3 transition rounded-xl">Back</button>
+                        class="py-3 px-4 bg-gray-200 hover:bg-gray-300 text-gray-800 w-1/3 transition rounded-xl">Quay lại</button>
                     <button id="submit-register" type="button"
-                        class="py-3 px-4 bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-600 focus:ring-offset-yellow-600 text-white w-2/3 transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Register</button>
+                        class="py-3 px-4 bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-600 focus:ring-offset-yellow-600 text-white w-2/3 transition ease-in duration-200 text-center text-base font-semibold shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-xl">Đăng ký</button>
                 </div>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
         <div class="flex items-center justify-center mt-6">
             <a href="{{ route('login') }}"
                 class="inline-flex items-center text-sm font-medium text-center text-gray-600 hover:text-gray-800">
-                <span class="ml-2">Already have an account? Login</span>
+                <span class="ml-2">Đã có tài khoản? Đăng nhập</span>
             </a>
         </div>
 
@@ -216,17 +216,17 @@
             class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
             <div class="relative top-20 mx-auto p-5 border w-96 shadow-xl rounded-xl bg-white/95 backdrop-blur">
                 <div class="mt-3 text-center">
-                    <h3 class="text-lg leading-6 font-semibold text-gray-900">Email verification</h3>
+                    <h3 class="text-lg leading-6 font-semibold text-gray-900">Xác thực email</h3>
                     <div class="mt-2 px-7 py-3">
-                        <p class="text-sm text-gray-500">A verification code has been sent to your email. Enter the 6-digit code below.</p>
-                        <input type="text" id="verification-code" placeholder="Enter 6-digit code"
+                        <p class="text-sm text-gray-500">Mã xác thực đã được gửi đến email của bạn. Vui lòng nhập mã gồm 6 chữ số bên dưới.</p>
+                        <input type="text" id="verification-code" placeholder="Nhập mã 6 chữ số"
                             class="mt-4 w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <div id="verification-error" class="text-red-500 hidden mt-2"></div>
                     </div>
                     <div class="items-center px-4 py-3">
                         <button id="verifyButton"
                             class="px-4 py-2 bg-blue-500 text-white text-base font-semibold rounded-lg w-full shadow-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300">
-                            Verify
+                            Xác thực
                         </button>
                     </div>
                 </div>
