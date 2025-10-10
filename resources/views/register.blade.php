@@ -203,6 +203,7 @@
                 </div>
             </div>
         </div>
+        
         <div class="flex items-center justify-center mt-6">
             <a href="{{ route('login') }}"
                 class="inline-flex items-center text-sm font-medium text-center text-gray-600 hover:text-gray-800">
@@ -232,8 +233,5 @@
             </div>
         </div>
     </div>
-
-
 </body>
-
 </html>

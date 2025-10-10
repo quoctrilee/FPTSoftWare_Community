@@ -51,8 +51,8 @@ class RegisterController extends Controller
 
         $validatedData = $request->validate($rules, $messages, $attributes);
 
-        // Generate verification code
-        $verificationCode = Str::random(6);
+        // Generate 6-digit numeric verification code (matches UI message)
+        $verificationCode = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         // Store verification data in cache
         Cache::put('verification_' . $request->email, [
@@ -61,7 +61,7 @@ class RegisterController extends Controller
         ], now()->addMinutes(15));
 
         // Send verification email
-        Mail::raw("Your verification code is: {$verificationCode}", function ($message) use ($request) {
+        Mail::raw("Your verification code is: {$verificationCode}\nThis code will expire in 15 minutes.", function ($message) use ($request) {
             $message->to($request->email)
                 ->subject('Email Verification Code');
         });
@@ -114,6 +114,7 @@ class RegisterController extends Controller
             'password' => Hash::make($cachedData['userData']['password']),
             'birthdate' => $cachedData['userData']['birthday'],
             'location' => $cachedData['userData']['location'],
+            'profile_picture' => 'profile_pictures/default.jpg',
             'role' => 'user'
         ]);
 
